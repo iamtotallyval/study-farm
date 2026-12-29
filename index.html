@@ -431,7 +431,7 @@ $('name').value=p.name;$('m').value=p.m;$('t').value=p.t;$('fill').style.width=p
 for(let n=1;n<=p.t;n++){const on=p.done.includes(n),mc=n<=p.m;
 const b=btn($(mc?'mcq':'big'),mc?(on?'✔':n):(on?'✅':'⬜')+' Question '+n,()=>{mark();p.done=on?p.done.filter(x=>x!==n):[...p.done,n];S.ticks+=on?-1:1;
 const d=today(),list=mc?d.m:d.b,key=p.id+':'+n,at=list.indexOf(key);if(!on&&at<0)list.push(key);if(on&&at>=0)list.splice(at,1);
-if(!on)reward();S.last='p';save();draw();if(!on){sparks=3;if(full(p))pop('👾 Boss defeated!',p.name+' complete. Trophy added, +100g!')}});
+if(!on)reward();S.last='p';save();draw();if(!on){sparks=3;if(full(p)){p.doneAt=new Date().toLocaleDateString();pop('👾 Boss defeated!',p.name+' complete. Trophy added, +100g!')}}});
 b.className=mc?'q':'big';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label','Question '+n)}
 items.forEach(([n,cost])=>{const own=S.own.includes(n),b=btn($('goods'),n+(own?' ✔':' '+cost+'g'),()=>{mark();S.own.push(n);save();draw();sparks=5});
 const c=document.createElement('canvas');c.width=c.height=10;sprite(c.getContext('2d'),n,0,1);b.prepend(c);b.disabled=own||gold()<cost});
@@ -498,7 +498,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 requestAnimationFrame(frame);
 show('quests');setSeason(season);draw();tick();setInterval(tick,500);
 </script><script>
-const G=$('scene'),X=G.getContext('2d');G.width=480;G.height=470;S.field=S.field||0;
+const G=$('scene'),X=G.getContext('2d');G.width=960;G.height=940;G.style.aspectRatio='480/470';S.field=S.field||0;
 const pets={Cat:[200,250],Dog:[290,250]},tree=(x,y,c)=>{R('#6b3f1f',x+12,y+30,7,20);R('#0003',x-1,y+9,32,27);R(c,x,y+8,30,26);R(c,x+6,y,18,10);R('#fff4',x+6,y+13,8,6);R('#0002',x+4,y+27,22,5)};
 const sky=()=>{const h=new Date().getHours()+new Date().getMinutes()/60,night=h<6||h>=19,dusk=(h>=17&&h<19)||(h>=6&&h<8);
 R(night?'#202a5c':dusk?'#f7a26b':'#9bd9f5',0,-70,480,70);const f=night?((h+5)%24)/11:(h-6)/13,x=20+f*420,y=-36-Math.sin(f*Math.PI)*24;
@@ -537,7 +537,7 @@ const col=k=>SHADES[k][1][S.look[k]||0];
 const folk=[['Ms. Cherry',36,330,'⚗️ chem','#8a2f2f','#f2f2f2','#555'],['Volt',96,350,'🧲 physics','#222','#5bb8e8','#444'],['Pi',156,330,'📐 math','#e8b04a','#8e5bb5','#3f8f35']];
 const SPOT={rug:[190,300,'Rug',['#d8432f','#5bb8e8','#8e5bb5']],wall:[120,90,'Painting',['#74c24a','#f48fb1','#ffd23f']],shelf:[330,110,'Books',['#c4502a','#2f5fa8','#3f8f35']],corner:[400,230,'Plant',['#3f8f35','#f48fb1','#e98a2b']]};
 const plotAt=i=>[108+(i%7)*38,134+Math.floor(i/7)*40];
-scene=function(){dress();X.setTransform(1,0,0,1,0,70);X.imageSmoothingEnabled=false;const w=me.x!==me.tx||me.y!==me.ty,step=w?Math.floor(clock/160)%2*2:0;
+scene=function(){dress();X.setTransform(2, 0, 0, 2, 0, 140);X.imageSmoothingEnabled=false;const w=me.x!==me.tx||me.y!==me.ty,step=w?Math.floor(clock/160)%2*2:0;
 if(inside){R(['#8a5a34','#b06a50','#7c5c9c'][S.home],0,-70,480,260);R('#c9924f',0,190,480,210);for(let y=190;y<400;y+=18)R('#0002',0,y,480,2);
 R('#53240c',0,182,480,8);R('#53240c',212,42,66,60);R('#9bd9f5',218,48,54,48);R('#53240c',243,48,4,48);R('#d8432f',206,40,14,62);R('#d8432f',270,40,14,62);
 R('#7d7f8a',20,218,76,70);R('#53240c',32,240,52,48);R('#e98a2b',42,262,32,26);R('#ffd23f',50,272,16,16);R('#53240c',14,212,88,9);
@@ -568,7 +568,7 @@ R('#a86c38',330,40,130,66);R(c[0],336,46,118,54);for(let x=330;x<=460;x+=18){R('
 ['Chicken','Cow','Sheep'].filter(n=>S.own.includes(n)).forEach((n,i)=>{sprite(X,n,342+i*38,72+(S.still?0:Math.floor(clock/500+i)%2*3),3);if((S.grow??S.ticks)-(S.made[n]||0)>=10)word('!',356+i*38,70)});word('Animal pen',395,126);
 E('#3d8fc4',340,290,130,90);E('#5bb8e8',346,295,118,78);word('Pond',405,286);if(cast){R('#fff',400,325,6,6);if(bite)word('!',403,315)}
 for(let i=S.field*21;i<Math.min(S.field*21+21,S.p.length+S.plots.length);i++){const[x,y]=plotAt(i%21),q=S.p[i],d=q?null:S.plots[i-S.p.length];R('#53240c',x-2,y-1,38,31);R('#7a4a26',x,y,34,28);for(let j=4;j<28;j+=9)R('#935c31',x+2,y+j,30,3);
-if(!q)R('#ffdf9b',x,y+26,34,2);else if(i===S.cur)R('#ffd23f',x,y-3,34,3);const v=q?points(q):d.c?grown(d):0;if(v){X.setTransform(2,0,0,2,x-3,y+68);crop(X,q?Object.keys(CROPS)[i%11]:d.c,0,0,v);X.setTransform(1,0,0,1,0,70)}
+if(!q)R('#ffdf9b',x,y+26,34,2);else if(i===S.cur)R('#ffd23f',x,y-3,34,3);const v=q?points(q):d.c?grown(d):0;if(v){X.setTransform(4, 0, 0, 4, (x-3)*2, (y+68)*2);crop(X,q?Object.keys(CROPS)[i%11]:d.c,0,0,v);X.setTransform(2, 0, 0, 2, 0, 140)}
 if(d&&d.c&&v>=100){const z=S.still||Math.floor(clock/400+i)%2?3:2;R('#ffd23f',x+28,y-12,z,z*4);R('#ffd23f',x+28-z*1.5,y-12+z*1.5,z*4,z)}}
 [[14,150],[30,200],[436,190]].forEach(([x,y])=>tree(x,y,c[1]));
 [['Oak tree',132,22,4],['Fountain',196,44,4],['Statue',266,44,4],['Flowers',108,86,3]].forEach(([n,x,y,z])=>{if(S.own.includes(n))sprite(X,n,x,y,z)});
@@ -585,7 +585,7 @@ R('#8a5328',232,296,60,16);R('#53240c',236,312,5,16);R('#53240c',283,312,5,16);R
 folk.forEach(([n,x,y,,h,s,p],i)=>{person(x,y,h,s,p,['#ff8fb1','#3f6fd0','#ffd23f'][i],[1,3,4][i],0);word(n,x+16,y-4)})}
 if(!inside)['Cat','Dog'].filter(n=>S.own.includes(n)).forEach((n,i)=>{const a=pets[n],tx=me.x+(i?34:-30),ty=me.y+20;if(!S.still){a[0]+=(tx-a[0])*.05;a[1]+=(ty-a[1])*.05}sprite(X,n,Math.round(a[0]),Math.round(a[1]),3);word(S.names[n]||n,a[0]+15,a[1]-2)});
 person(Math.round(me.x),Math.round(me.y),col('h'),col('S'),col('P'),col('H'),S.look.o||0,step);word(S.me,me.x+16,me.y-4);
-X.setTransform(1,0,0,1,0,0);if(!inside&&S.wx!=='off')for(let i=0;i<80;i++){const rain=S.wx==='rain',v={rain:.3,snow:.04,petals:.06}[S.wx],y=(i*67+(S.still?0:clock*v))%470,x=(i*53+(rain?0:Math.sin(y/30+i)*14)+480)%480;R({rain:'#d4efff',snow:'#fff',petals:'#ff9fc4'}[S.wx],x,y,rain?2:5,rain?10:5)}};
+X.setTransform(2, 0, 0, 2, 0, 0);if(!inside&&S.wx!=='off')for(let i=0;i<80;i++){const rain=S.wx==='rain',v={rain:.3,snow:.04,petals:.06}[S.wx],y=(i*67+(S.still?0:clock*v))%470,x=(i*53+(rain?0:Math.sin(y/30+i)*14)+480)%480;R({rain:'#d4efff',snow:'#fff',petals:'#ff9fc4'}[S.wx],x,y,rain?2:5,rain?10:5)}};
 frame=function(t){const dt=Math.min(50,t-lastT);lastT=t;clock=t;
 if(focusing()){inside=false;me.x=me.tx=246;me.y=me.ty=266;me.then=null;cast=0}
 const dx=me.tx-me.x,dy=me.ty-me.y,d=Math.hypot(dx,dy),go=dt*.16;
@@ -679,7 +679,7 @@ const origScene=scene;
 scene=function(){
   origScene();
   if(floats.length){
-    X.save();X.setTransform(1,0,0,1,0,70);
+    X.save();X.setTransform(2, 0, 0, 2, 0, 140);
     X.font='bold 14px "Pixelify Sans",monospace';X.textAlign='center';
     for(let i=floats.length-1;i>=0;i--){
       const f=floats[i];f.y-=0.7;f.life-=0.022;
@@ -931,7 +931,7 @@ scene=function(){
   const isNight=h<6||h>=18;
   // Morning/Day vs Evening atmosphere during Focus
   if(focusing()){
-    X.save();X.setTransform(1,0,0,1,0,70);
+    X.save();X.setTransform(2, 0, 0, 2, 0, 140);
     if(isNight){
       // Cozy evening dimming + crackling campfire near farmer
       R('#15102833',0,-70,480,470);
@@ -952,7 +952,7 @@ scene=function(){
   }
   // Traveling Cart during Break (only when breakPerk.id === 'cart')
   if(T.rest&&breakPerk&&breakPerk.id==='cart'){
-    X.save();X.setTransform(1,0,0,1,0,70);
+    X.save();X.setTransform(2, 0, 0, 2, 0, 140);
     const cx=120,cy=226;
     R('#53240c',cx,cy,54,30);R('#8a5328',cx+2,cy+2,50,26);
     R('#c84b31',cx-4,cy-8,62,10);R('#fff3dc',cx+6,cy-8,10,10);R('#fff3dc',cx+28,cy-8,10,10);
@@ -1026,6 +1026,609 @@ function renderMixes() {
   });
 }
 setMix(curMix);
+
+
+// --- Cozy Polish: 5 Ambient Sounds (Web Audio), Lively Animals, Trophy Shelf Inspector, Toggleable Pixel SFX ---
+
+// 1. Shared Web Audio Context (lazily created on first user gesture)
+let _AC = null;
+function getAC() {
+  if (!_AC) _AC = new (window.AudioContext || window.webkitAudioContext)();
+  if (_AC.state === 'suspended') _AC.resume();
+  return _AC;
+}
+
+// 2. Toggleable Pixel SFX (stored in S.sfx, default ON)
+if (typeof S.sfx === 'undefined') S.sfx = true;
+function sfx(type) {
+  if (!S.sfx) return;
+  try {
+    const ac = getAC(), now = ac.currentTime;
+    const tone = (freq, endFreq, dur, wave = 'square', vol = 0.06, delay = 0) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = wave;
+      o.frequency.setValueAtTime(freq, now + delay);
+      if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, now + delay + dur);
+      g.gain.setValueAtTime(vol, now + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+      o.connect(g); g.connect(ac.destination);
+      o.start(now + delay); o.stop(now + delay + dur + 0.02);
+    };
+    if (type === 'tick') tone(520, 680, 0.06, 'square', 0.04);
+    else if (type === 'coin') { tone(987, null, 0.07, 'square', 0.05, 0); tone(1318, null, 0.14, 'square', 0.05, 0.06); }
+    else if (type === 'pop') tone(440, 740, 0.09, 'triangle', 0.07);
+    else if (type === 'level') { [523, 659, 784, 1046].forEach((f, i) => tone(f, null, 0.14, 'square', 0.05, i * 0.09)); }
+    else if (type === 'fish') { tone(660, 990, 0.12, 'triangle', 0.07, 0); tone(1100, 1320, 0.16, 'triangle', 0.06, 0.1); }
+  } catch (e) {}
+}
+
+// Add Pixel SFX toggle button in Settings modal
+const sfxRow = document.createElement('div');
+sfxRow.className = 'row';
+const sfxBtn = btn(sfxRow, '', () => {
+  S.sfx = !S.sfx;
+  save();
+  updateSfxBtn();
+  if (S.sfx) sfx('coin');
+});
+function updateSfxBtn() {
+  sfxBtn.textContent = S.sfx ? '🔊 Pixel SFX: On' : '🔇 Pixel SFX: Off';
+  sfxBtn.setAttribute('aria-pressed', !!S.sfx);
+}
+updateSfxBtn();
+
+// 3. Cozy Ambient Sound Mixer (5 synthesized Web Audio loops)
+const AMBIENT_DEFS = [
+  { id: 'rain', label: '🌧️ Rain' },
+  { id: 'fire', label: '🔥 Campfire' },
+  { id: 'wind', label: '🍃 Wind' },
+  { id: 'creek', label: '🌊 Creek' },
+  { id: 'crickets', label: '🌙 Crickets' }
+];
+const _ambNodes = {};
+let _ambVol = Number(load('ambVol') ?? 0.35);
+const _ambActive = new Set();
+
+function makeNoiseBuffer(ac, seconds = 2, type = 'pink') {
+  const len = ac.sampleRate * seconds;
+  const buf = ac.createBuffer(1, len, ac.sampleRate);
+  const data = buf.getChannelData(0);
+  if (type === 'white') {
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  } else if (type === 'brown') {
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      data[i] = (last + 0.02 * w) / 1.02;
+      last = data[i];
+      data[i] *= 3.5;
+    }
+  } else {
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + w * 0.029;
+      b1 = 0.985 * b1 + w * 0.032;
+      b2 = 0.950 * b2 + w * 0.048;
+      data[i] = (b0 + b1 + b2 + w * 0.05) * 0.6;
+    }
+  }
+  return buf;
+}
+
+function startAmbient(id) {
+  const ac = getAC();
+  const master = ac.createGain();
+  master.gain.value = _ambVol;
+  master.connect(ac.destination);
+  const cleanups = [];
+
+  if (id === 'rain') {
+    const src = ac.createBufferSource();
+    src.buffer = makeNoiseBuffer(ac, 3, 'pink'); src.loop = true;
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 0.6;
+    const g = ac.createGain(); g.gain.value = 0.55;
+    src.connect(f); f.connect(g); g.connect(master); src.start();
+    cleanups.push(() => src.stop());
+  } else if (id === 'fire') {
+    const src = ac.createBufferSource();
+    src.buffer = makeNoiseBuffer(ac, 3, 'brown'); src.loop = true;
+    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380;
+    const g = ac.createGain(); g.gain.value = 0.7;
+    src.connect(f); f.connect(g); g.connect(master); src.start();
+    const iv = setInterval(() => {
+      if (!_ambActive.has('fire')) return;
+      const c = ac.createOscillator(), cg = ac.createGain();
+      c.type = 'square'; c.frequency.value = 900 + Math.random() * 1400;
+      cg.gain.setValueAtTime(0.06 * _ambVol, ac.currentTime);
+      cg.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.025);
+      c.connect(cg); cg.connect(ac.destination); c.start(); c.stop(ac.currentTime + 0.03);
+    }, 260);
+    cleanups.push(() => { src.stop(); clearInterval(iv); });
+  } else if (id === 'wind') {
+    const src = ac.createBufferSource();
+    src.buffer = makeNoiseBuffer(ac, 4, 'pink'); src.loop = true;
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 320; f.Q.value = 1.8;
+    const lfo = ac.createOscillator(), lfoG = ac.createGain();
+    lfo.frequency.value = 0.14; lfoG.gain.value = 160;
+    lfo.connect(lfoG); lfoG.connect(f.frequency); lfo.start();
+    const g = ac.createGain(); g.gain.value = 0.55;
+    src.connect(f); f.connect(g); g.connect(master); src.start();
+    cleanups.push(() => { src.stop(); lfo.stop(); });
+  } else if (id === 'creek') {
+    const src = ac.createBufferSource();
+    src.buffer = makeNoiseBuffer(ac, 3, 'white'); src.loop = true;
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 0.9;
+    const lfo = ac.createOscillator(), lfoG = ac.createGain();
+    lfo.frequency.value = 0.6; lfoG.gain.value = 220;
+    lfo.connect(lfoG); lfoG.connect(f.frequency); lfo.start();
+    const g = ac.createGain(); g.gain.value = 0.22;
+    src.connect(f); f.connect(g); g.connect(master); src.start();
+    cleanups.push(() => { src.stop(); lfo.stop(); });
+  } else if (id === 'crickets') {
+    const iv = setInterval(() => {
+      if (!_ambActive.has('crickets')) return;
+      const now = ac.currentTime;
+      for (let i = 0; i < 3; i++) {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.value = 4200 + Math.random() * 250;
+        g.gain.setValueAtTime(0.001, now + i * 0.06);
+        g.gain.linearRampToValueAtTime(0.03 * _ambVol, now + i * 0.06 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.05);
+        o.connect(g); g.connect(ac.destination); o.start(now + i * 0.06); o.stop(now + i * 0.06 + 0.055);
+      }
+    }, 950 + Math.random() * 350);
+    cleanups.push(() => clearInterval(iv));
+  }
+
+  _ambNodes[id] = { master, stop: () => cleanups.forEach(fn => { try { fn(); } catch (e) {} }) };
+}
+
+function toggleAmbient(id) {
+  if (_ambActive.has(id)) {
+    _ambActive.delete(id);
+    if (_ambNodes[id]) { _ambNodes[id].stop(); delete _ambNodes[id]; }
+  } else {
+    _ambActive.add(id);
+    startAmbient(id);
+  }
+  renderAmbient();
+}
+
+// Build Cozy Sounds section inside Settings modal
+const ambBox = document.createElement('div');
+ambBox.className = 'row';
+ambBox.style.flexDirection = 'column';
+ambBox.style.marginTop = '8px';
+const ambTitle = document.createElement('b');
+ambTitle.textContent = '🎧 Cozy Ambient Sounds';
+const ambPills = document.createElement('div');
+ambPills.className = 'pills';
+ambPills.style.justifyContent = 'center';
+const volRow = document.createElement('div');
+volRow.className = 'row';
+volRow.style.width = '100%';
+volRow.innerHTML = 'Volume ';
+const volSlider = document.createElement('input');
+volSlider.type = 'range'; volSlider.min = '0'; volSlider.max = '1'; volSlider.step = '0.05';
+volSlider.value = String(_ambVol);
+volSlider.style.width = '150px'; volSlider.style.minHeight = '28px';
+volSlider.oninput = () => {
+  _ambVol = Number(volSlider.value);
+  put('ambVol', _ambVol);
+  for (const k in _ambNodes) _ambNodes[k].master.gain.value = _ambVol;
+};
+volRow.append(volSlider);
+ambBox.append(ambTitle, ambPills, volRow);
+
+function renderAmbient() {
+  ambPills.textContent = '';
+  AMBIENT_DEFS.forEach(({ id, label }) => {
+    const b = btn(ambPills, label, () => toggleAmbient(id));
+    b.setAttribute('aria-pressed', _ambActive.has(id));
+  });
+}
+renderAmbient();
+
+// Insert SFX toggle & Ambient mixer into Settings modal before Close button
+if (typeof set !== 'undefined' && typeof closeRow !== 'undefined') {
+  set.insertBefore(sfxRow, closeRow);
+  set.insertBefore(ambBox, closeRow);
+}
+
+// 4. Lively Pen Animals (wandering + hop on tap + zZz at night)
+const penState = {
+  Chicken: { x: 344, y: 66, dx: 0.18, hop: 0 },
+  Cow: { x: 378, y: 74, dx: -0.11, hop: 0 },
+  Sheep: { x: 414, y: 68, dx: 0.13, hop: 0 }
+};
+const _preFrame3 = frame;
+frame = function(t) {
+  if (!(still || S.still)) {
+    const night = new Date().getHours() < 6 || new Date().getHours() >= 20;
+    for (const n in penState) {
+      const a = penState[n];
+      if (!night) {
+        a.x += a.dx;
+        if (a.x < 336) { a.x = 336; a.dx = Math.abs(a.dx); }
+        if (a.x > 426) { a.x = 426; a.dx = -Math.abs(a.dx); }
+        if (Math.random() < 0.006) a.dx = -a.dx;
+      }
+      if (a.hop > 0) a.hop = Math.max(0, a.hop - 0.6);
+    }
+  }
+  _preFrame3(t);
+};
+
+// Draw hopping animals + zZz sleep bubbles inside scene()
+const _preScene3 = scene;
+scene = function() {
+  _preScene3();
+  if (!inside) {
+    const h = new Date().getHours(), night = h < 6 || h >= 20;
+    const ownedPen = ['Chicken', 'Cow', 'Sheep'].filter(n => S.own.includes(n));
+    X.save(); X.setTransform(2, 0, 0, 2, 0, 140);
+    ownedPen.forEach((n, i) => {
+      const a = penState[n];
+      if (!a) return;
+      if (a.hop > 0) {
+        const yOff = Math.round(Math.sin(a.hop / 6 * Math.PI) * 5);
+        R('#ffd23f88', a.x + 12, a.y + 24 - yOff, 4, 4);
+      }
+      if (night) {
+        const zBob = S.still ? 0 : Math.floor(clock / 500 + i) % 3;
+        word('zZ', a.x + 18, a.y - 6 - zBob);
+      }
+    });
+    X.restore();
+  }
+};
+
+// 5. Trophy Shelf Inspector inside the House + SFX hooks
+const _preGClick3 = G.onclick;
+G.onclick = function(e) {
+  const r = G.getBoundingClientRect(), s = Math.min(r.width / 480, r.height / 470),
+    x = (e.clientX - r.left - (r.width - 480 * s) / 2) / s,
+    y = (e.clientY - r.top - (r.height - 470 * s) / 2) / s - 70;
+  // Trophies shelf inside house (x: 26..146, y: 120..180)
+  if (inside && !focusing() && x >= 24 && x <= 148 && y >= 118 && y <= 180) {
+    sfx('pop');
+    const donePapers = S.p.filter(full);
+    if (!donePapers.length) {
+      return menu('🏆 Trophy Shelf', [['No defeated bosses yet — complete a past paper!', shut, true]]);
+    }
+    return menu('🏆 Trophy Shelf (' + donePapers.length + ' defeated)', donePapers.map(q => [
+      q.k + ' ' + q.name + (q.doneAt ? ' · ' + q.doneAt : ''),
+      shut,
+      true
+    ]));
+  }
+  // Hop animation on direct pen animal click + coin SFX
+  if (!inside && !focusing()) {
+    const ownedPen = ['Chicken', 'Cow', 'Sheep'].filter(n => S.own.includes(n));
+    for (let i = 0; i < ownedPen.length; i++) {
+      const n = ownedPen[i], ax = 342 + i * 38, ay = 72;
+      if (Math.abs(x - (ax + 14)) < 20 && Math.abs(y - (ay + 14)) < 20) {
+        if (penState[n]) penState[n].hop = 6;
+        sfx((S.grow ?? S.ticks) - (S.made[n] || 0) >= 10 ? 'coin' : 'pop');
+      }
+    }
+  }
+  _preGClick3.call(this, e);
+};
+
+// Hook SFX into Level-Up, Collect All, and Fish
+const _preLevelUp2 = levelUp;
+levelUp = function() {
+  const before = S.lv || 1;
+  _preLevelUp2();
+  if ((S.lv || 1) > before) sfx('level');
+};
+
+const _preCollect = collectBtn.onclick;
+collectBtn.onclick = function() {
+  const before = gold();
+  _preCollect.call(this);
+  if (gold() > before) sfx('coin');
+};
+
+
+// --- Visual Overhaul: Deluxe Aquarium, Big Barn/Coop, Detailed House Ext/Int, Avatar Polish, New Level Milestones ---
+S.tankLv = S.tankLv || 0;
+S.barnLv = S.barnLv || 0;
+
+// Add new level milestone descriptions
+Object.assign(BIG, {
+  3: 'Porch lantern unlocked',
+  7: 'Bluebell flowerbed unlocked',
+  14: 'Wooden mailbox unlocked',
+  22: 'Stone well unlocked'
+});
+
+// Helper: Upgrade menus
+function tankMenu() {
+  if (S.tankLv >= 1) {
+    const fishCount = Object.keys(S.got || {}).filter(n => n.startsWith('f:')).length;
+    return menu('🐠 Deluxe Aquarium', [
+      [fishCount + '/7 fish species swimming in your reef tank!', shut, true]
+    ]);
+  }
+  const ok = level() >= 4 && gold() >= 350;
+  return menu('🐟 Fish Tank', [
+    ['Upgrade to Deluxe Aquarium · Lv 4, 350g', () => {
+      mark(); S.spent += 350; S.tankLv = 1; save(); draw();
+      sfx('level'); sparks = 10; bounceScene();
+      addFloat('🐠 Deluxe Aquarium!', 368, 155, '#7fe0ff');
+      shut();
+    }, !ok],
+    [level() < 4 ? 'Requires Level 4 (currently Lv ' + level() + ')' : 'Costs 350g (you have ' + gold() + 'g)', shut, true]
+  ]);
+}
+
+function barnMenu() {
+  const P = { Chicken: ['Egg', 20], Cow: ['Milk', 50], Sheep: ['Wool', 40] };
+  let g = 0;
+  for (const n in P) {
+    if (S.own.includes(n) && (S.grow ?? S.ticks) - (S.made[n] || 0) >= 10) {
+      S.made[n] = S.grow ?? S.ticks;
+      g += P[n][1];
+    }
+  }
+  if (g) { gain(g); sfx('coin'); addFloat('+' + g + 'g collected!', 395, 110, '#ffd23f'); }
+  const opts = [];
+  if (S.barnLv < 1) {
+    const ok = level() >= 6 && gold() >= 600;
+    opts.push(['Upgrade to Big Barn & Expanded Yard · Lv 6, 600g', () => {
+      mark(); S.spent += 600; S.barnLv = 1; save(); draw();
+      sfx('level'); sparks = 12; bounceScene();
+      addFloat('🏚️ Big Barn Unlocked!', 395, 100, '#ffd23f');
+      shut();
+    }, !ok]);
+  } else {
+    opts.push(['Big Barn & Expanded Yard ✔ (max tier)', shut, true]);
+  }
+  opts.push([g ? 'Collected eggs, milk & wool: +' + g + 'g!' : 'Animals produce after every 25 focus minutes.', shut, true]);
+  return menu('🐔 Animal Coop & Pen', opts);
+}
+
+// 1. Enhanced Avatar Polish (subtle idle breathing bob + richer outfit sparkles/trim)
+const _origPerson = person;
+person = function(x, y, hair, shirt, pants, hat, style, step) {
+  const breath = (!S.still && step === 0) ? (Math.floor(clock / 650) % 2) : 0;
+  _origPerson(x, y + breath, hair, shirt, pants, hat, style, step);
+  if (!S.still) {
+    const t = Math.floor(clock / 220);
+    // Sparkling Wizard hat (style === 3)
+    if (style === 3 && t % 2 === 0) {
+      R('#fff8ea', x + 15 + (t % 3) * 2, y + breath - 3, 2, 2);
+      R('#ffd23f', x + 8, y + breath + 5, 2, 2);
+    }
+    // Multi-color Flower crown (style === 4)
+    if (style === 4) {
+      ['#ff8fb1', '#ffd23f', '#7fe0ff', '#b5f584'].forEach((fc, i) => {
+        R(fc, x + 7 + i * 5, y + breath + 7, 3, 3);
+      });
+    }
+    // Flowing trim on Hero cape (style === 5)
+    if (style === 5) {
+      R('#ffd23f', x + 4, y + breath + 36, 2, 6);
+      R('#ffd23f', x + 26, y + breath + 36, 2, 6);
+    }
+    // Soft shimmer on Golden outfit (style === 7)
+    if (style === 7 && t % 3 === 0) {
+      R('#fff', x + 10 + (t % 4) * 3, y + breath + 12 + (t % 2) * 14, 2, 2);
+    }
+  }
+};
+
+// 2. Redraw Detailed Fish Tank, Coop/Barn, House Ext/Int, and New Level Milestones on top of scene()
+const _preScene4 = scene;
+scene = function() {
+  _preScene4();
+  const h = new Date().getHours(), night = h < 6 || h >= 19;
+  const L = level();
+  X.save();
+  X.setTransform(2, 0, 0, 2, 0, 140);
+
+  if (inside) {
+    // --- Detailed House Interior Overlays ---
+    // Warm hardwood floor trim & woven center rug
+    E('#a83f3f', 168, 290, 144, 62);
+    E('#d4a74a', 176, 296, 128, 50);
+    E('#c84b31', 186, 302, 108, 38);
+    E('#fff3dc44', 202, 310, 76, 22);
+
+    // Upgraded brick fireplace mantel accent
+    R('#6b2d23', 18, 218, 80, 10);
+    R('#53240c', 14, 210, 88, 9);
+    R('#a86c38', 22, 196, 10, 14);
+    R('#ffd23f', 50, 194, 6, 16);
+
+    // Cozy Bed pillow + quilt fold detail
+    R('#53240c', 14, 308, 88, 84);
+    R('#fff8ea', 20, 314, 76, 22);
+    E('#fff', 26, 316, 34, 16); E('#fff', 56, 316, 34, 16);
+    R(['#c4607c', '#4a7c9c', '#6e4c9c'][S.home], 20, 336, 76, 50);
+    R('#fff8ea', 20, 334, 76, 6); // quilt fold
+
+    // Nicer Wooden Trophy Shelf
+    R('#3d1b08', 24, 132, 124, 44);
+    R('#8a5328', 28, 136, 116, 36);
+    R('#b57b45', 30, 152, 112, 4); // middle shelf lip
+    word('Trophies', 86, 126);
+    S.p.filter(full).slice(0, 9).forEach((q, i) => {
+      const tx = 34 + i * 12, ty = 138;
+      R('#ffd23f', tx + 2, ty + 1, 6, 6);
+      R('#e8b04a', tx + 1, ty + 7, 8, 2);
+      R('#ffd23f', tx + 4, ty + 9, 2, 4);
+      R('#3d1b08', tx + 2, ty + 13, 6, 2);
+    });
+
+    // --- Detailed Animated Fish Tank (Base & Deluxe Aquarium) ---
+    const isDeluxe = S.tankLv >= 1;
+    const tx = isDeluxe ? 298 : 312, ty = isDeluxe ? 156 : 164;
+    const tw = isDeluxe ? 136 : 112, th = isDeluxe ? 68 : 58;
+    // Wooden stand
+    R('#3d1b08', tx + 6, ty + th, tw - 12, 16);
+    R('#6e3a12', tx + 10, ty + th + 2, tw - 20, 12);
+    // Tank frame & glowing rim
+    R(isDeluxe ? '#1c2b48' : '#53240c', tx, ty, tw, th);
+    R(isDeluxe ? '#1f7fb8' : '#4fa8d8', tx + 4, ty + 4, tw - 8, th - 8);
+    if (isDeluxe) {
+      R('#7fe0ff', tx + 4, ty + 4, tw - 8, 3); // LED reef rim
+    }
+    // Sandy gravel bed
+    R('#c9a870', tx + 4, ty + th - 12, tw - 8, 8);
+    for (let gx = tx + 8; gx < tx + tw - 8; gx += 10) {
+      R('#a08050', gx, ty + th - 10, 4, 3);
+    }
+    // Swaying green seaweed
+    const sway = S.still ? 0 : Math.round(Math.sin(clock / 420) * 2);
+    const weedSpots = isDeluxe ? [tx + 14, tx + 46, tx + tw - 22] : [tx + 16, tx + tw - 22];
+    weedSpots.forEach((wx, idx) => {
+      for (let j = 0; j < 26; j += 5) {
+        R(j % 10 === 0 ? '#2e8b57' : '#4caf50', wx + (j > 10 ? sway * (idx % 2 ? 1 : -1) : 0), ty + th - 14 - j, 4, 6);
+      }
+    });
+    // Deluxe extras: colorful coral & sunken treasure chest
+    if (isDeluxe) {
+      // Pink & orange pixel coral
+      R('#ff6b8b', tx + 28, ty + th - 22, 6, 10); R('#ff6b8b', tx + 24, ty + th - 18, 4, 6);
+      R('#ff9d2b', tx + tw - 40, ty + th - 20, 6, 8); R('#ff9d2b', tx + tw - 34, ty + th - 24, 4, 8);
+      // Tiny treasure chest
+      R('#6e3a12', tx + Math.floor(tw / 2) - 8, ty + th - 20, 16, 10);
+      R('#ffd23f', tx + Math.floor(tw / 2) - 8, ty + th - 16, 16, 2);
+      R('#ffd23f', tx + Math.floor(tw / 2) - 2, ty + th - 17, 4, 4);
+    }
+    // Animated swimming pixel fish (with tails/fins)
+    const fishList = Object.keys(S.got || {}).filter(n => n.startsWith('f:'));
+    fishList.forEach((fn, i) => {
+      const fcol = fn.includes('Golden') ? '#ffd23f' : fn.includes('Koi') ? '#ff7b54' : fn.includes('Puffer') ? '#ffe066' : fn.includes('Salmon') ? '#fa8072' : ['#e98a2b', '#fff8ea', '#f48fb1', '#9fe0ff'][i % 4];
+      const swimW = tw - 34;
+      const raw = (clock * (0.012 + (i % 3) * 0.004) + i * 29) % (swimW * 2);
+      const dir = raw < swimW ? 1 : -1;
+      const fx = tx + 10 + (dir === 1 ? raw : swimW * 2 - raw);
+      const fy = ty + 14 + (i % 3) * 14 + (S.still ? 0 : Math.round(Math.sin(clock / 360 + i) * 2));
+      // Body
+      R(fcol, Math.round(fx), fy, 10, 6);
+      // Tail fin
+      if (dir === 1) { R(fcol, Math.round(fx) - 4, fy - 1, 4, 8); R('#222', Math.round(fx) + 7, fy + 2, 2, 2); }
+      else { R(fcol, Math.round(fx) + 10, fy - 1, 4, 8); R('#222', Math.round(fx) + 1, fy + 2, 2, 2); }
+    });
+    // Rising bubbles
+    const bCount = isDeluxe ? 8 : 4;
+    for (let i = 0; i < bCount; i++) {
+      const bx = tx + 16 + ((i * 19) % (tw - 28));
+      const by = ty + th - 14 - ((clock * 0.03 + i * 11) % (th - 20));
+      R('#ffffffaa', bx, Math.round(by), 2, 2);
+    }
+    // Glass glare diagonal highlight
+    R('#ffffff22', tx + 8, ty + 6, 4, th - 18);
+    R('#ffffff18', tx + 15, ty + 6, 2, th - 26);
+    word(isDeluxe ? 'Deluxe Aquarium' : 'Fish tank', tx + tw / 2, ty - 6);
+  } else {
+    // --- Detailed House Exterior Overlays ---
+    const hw = [76, 96, 120][S.home];
+    const hx = 16, hy = 40;
+    // Puffing chimney smoke
+    const puff = S.still ? 0 : Math.floor(clock / 360) % 4;
+    E('#ffffff88', 26 + puff * 2, 6 - puff * 4, 8, 6);
+    E('#ffffff55', 30 + puff * 3, -2 - puff * 5, 10, 6);
+    // Plank siding lines
+    for (let py = hy + 10; py < hy + 64; py += 9) {
+      R('#00000018', hx + 4, py, hw - 8, 1);
+    }
+    // Glowing windowpane + flowerbox
+    R(night ? '#ffe58a' : '#bfe8ff', 31, 61, 14, 14);
+    R('#53240c', 37, 61, 2, 14); R('#53240c', 31, 67, 14, 2);
+    if (S.home >= 1) {
+      R('#8a5328', 28, 75, 20, 4);
+      R('#ff6b8b', 30, 72, 4, 4); R('#ffd23f', 36, 72, 4, 4); R('#ff6b8b', 42, 72, 4, 4);
+    }
+    // Stone doorstep + welcome mat
+    R('#8a8e96', 54, 110, 34, 6);
+    R('#c84b31', 60, 112, 22, 4);
+
+    // --- Detailed Animal Coop & Pen (Outside) ---
+    const isBig = S.barnLv >= 1;
+    const penX = isBig ? 318 : 326, penW = isBig ? 148 : 138;
+    // Expanded wooden fence trim + grass tufts
+    R('#8a5328', penX, 34, 5, 72);
+    R('#8a5328', penX + penW - 5, 34, 5, 72);
+    R('#a86c38', penX, 98, penW, 5);
+    // Grass tufts inside pen
+    R('#2f8a35', penX + 12, 58, 3, 5); R('#2f8a35', penX + 16, 56, 3, 7);
+    R('#2f8a35', penX + 42, 84, 3, 5); R('#2f8a35', penX + 46, 82, 3, 7);
+    // Golden hay bale
+    R('#d99a1b', penX + 12, 80, 18, 12);
+    R('#ffd23f', penX + 14, 78, 14, 4);
+    R('#8a5328', penX + 17, 78, 2, 14);
+    // Wooden water trough
+    R('#53240c', penX + 46, 48, 24, 10);
+    R('#5bb8e8', penX + 48, 50, 20, 6);
+    // Barn loft window & white trim
+    R('#fff8ea', 396, 22, 2, 46); R('#fff8ea', 456, 22, 2, 46);
+    R('#3d1b08', 420, 28, 14, 10); R('#ffe58a', 422, 30, 10, 6);
+    if (isBig) {
+      // Glowing hanging lantern on barn front
+      R('#53240c', 410, 38, 2, 6);
+      E('#ffd23f55', 402, 40, 18, 18);
+      R('#ffd23f', 408, 44, 6, 8);
+      // Second feed trough + flowers along fence
+      R('#53240c', penX + 80, 86, 22, 9);
+      R('#d99a1b', penX + 82, 88, 18, 5);
+      R('#ff8fb1', penX + 18, 104, 4, 4); R('#ffd23f', penX + 34, 104, 4, 4); R('#ff8fb1', penX + 52, 104, 4, 4);
+    }
+
+    // --- New Level Milestones ---
+    // Lv 3: Tiny garden lantern on porch
+    if (L >= 3) {
+      R('#53240c', 88, 86, 4, 16);
+      E('#ffd23f55', 82, 80, 16, 16);
+      R('#ffd23f', 87, 84, 6, 6);
+    }
+    // Lv 7: Bluebell flowerbed next to path
+    if (L >= 7) {
+      R('#2f7a33', 98, 232, 30, 12);
+      [102, 110, 118, 124].forEach(bx => R('#5bb8e8', bx, 234, 4, 5));
+    }
+    // Lv 14: Wooden mailbox with red flag by house
+    if (L >= 14) {
+      R('#6e3a12', 100, 114, 4, 14);
+      R('#5bb8e8', 96, 108, 12, 8);
+      R('#d8432f', 107, 105, 3, 6);
+    }
+    // Lv 22: Stone well near the pond
+    if (L >= 22) {
+      R('#7d7f8a', 312, 310, 22, 14);
+      R('#a9adb8', 314, 308, 18, 5);
+      R('#5bb8e8', 316, 310, 14, 3);
+      R('#6e3a12', 313, 294, 3, 16); R('#6e3a12', 330, 294, 3, 16);
+      R('#8a5328', 310, 290, 26, 6);
+    }
+  }
+  X.restore();
+};
+
+// 3. Hook clicks for Fish Tank (inside) and Barn/Coop (outside)
+const _preGClick4 = G.onclick;
+G.onclick = function(e) {
+  const r = G.getBoundingClientRect(), s = Math.min(r.width / 480, r.height / 470),
+    x = (e.clientX - r.left - (r.width - 480 * s) / 2) / s,
+    y = (e.clientY - r.top - (r.height - 470 * s) / 2) / s - 70;
+  if (inside && !focusing()) {
+    const isDeluxe = S.tankLv >= 1;
+    const tx = isDeluxe ? 298 : 312, ty = isDeluxe ? 156 : 164;
+    const tw = isDeluxe ? 136 : 112, th = isDeluxe ? 68 : 58;
+    if (x >= tx && x <= tx + tw && y >= ty && y <= ty + th + 16) {
+      return walk(tx + 20, ty + th + 40, tankMenu);
+    }
+  }
+  if (!inside && !focusing() && x >= 318 && x <= 468 && y >= 20 && y <= 116) {
+    return walk(304, 150, barnMenu);
+  }
+  _preGClick4.call(this, e);
+};
 
 if(!S.seen){S.seen=1;save();menu('Welcome, farmer!',[['Tap places to walk there',shut],['Hold your farmer for outfits',shut],['Focus to grow crops and animals',shut]])}
 </script>
