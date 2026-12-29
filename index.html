@@ -1630,6 +1630,201 @@ G.onclick = function(e) {
   _preGClick4.call(this, e);
 };
 
+
+// --- Update: Crop-only Plots (papers off the dirt), Gold-only Kitchen Buffs, Auto-Sprinklers ---
+S.buff = S.buff || { gold: 0, xp: 0 };
+S.sprinkler = S.sprinkler || 0;
+
+// 1. Separate plots from past papers: draw ONLY S.plots on the farm grid
+// Keep existing plot limit (21 per field, 42 with Field 2) where you buy new plots with gold.
+const _preDraw3 = draw;
+draw = function() {
+  _preDraw3();
+  // Update New plot button to count only S.plots (papers no longer block farming!)
+  const goods = $('goods');
+  if (goods) {
+    const btns = [...goods.children];
+    const plotBtn = btns.find(b => b.textContent.includes('New plot') || b.textContent.includes('Field is full'));
+    if (plotBtn) {
+      const cap = S.wide ? 42 : 21;
+      const room = S.plots.length < cap;
+      plotBtn.textContent = room ? '🟫 New plot 150g (' + S.plots.length + '/' + cap + ')' : 'Field is full';
+      plotBtn.disabled = !room || gold() < 150;
+    }
+    // Add Auto-Sprinkler upgrade to Shop
+    const hasSp = S.sprinkler >= 1;
+    const spBtn = btn(goods, hasSp ? '💧 Auto-Sprinkler ✔' : '💧 Auto-Sprinkler 450g', () => {
+      mark(); S.spent += 450; S.sprinkler = 1; save(); draw();
+      sfx('level'); sparks = 10; bounceScene();
+      addFloat('💧 Auto-Sprinkler Active!', 240, 140, '#7fe0ff');
+    });
+    spBtn.disabled = hasSp || gold() < 450;
+  }
+};
+
+// 2. Auto-Sprinklers: automatically keep all planted plots watered every day
+const _preTickSprink = tick;
+tick = function() {
+  _preTickSprink();
+  if (S.sprinkler >= 1 && S.plots && S.plots.length) {
+    const todayStr = new Date().toDateString();
+    let watered = false;
+    S.plots.forEach(e => {
+      if (e && e.c && grown(e) < 100 && e.w !== todayStr) {
+        e.w = todayStr;
+        e.at -= 2;
+        watered = true;
+      }
+    });
+    if (watered) save();
+  }
+};
+
+// 3. Kitchen Buff Menu (gold-only, zero inventory!)
+function kitchenMenu() {
+  const b = S.buff || { gold: 0, xp: 0 };
+  return menu('🍳 Cozy Kitchen', [
+    ['Active buffs: Gold ' + (b.gold || 0) + ' harvests · 2× XP ' + (b.xp || 0) + ' focus', shut, true],
+    ['🍓 Strawberry Jam · 40g (+50% gold on next 5 harvests)', () => {
+      mark(); S.spent += 40; S.buff.gold = (S.buff.gold || 0) + 5; save(); draw();
+      sfx('coin'); addFloat('🍓 +50% Gold Buff!', 240, 160, '#ff8fb1'); shut();
+    }, gold() < 40],
+    ['🎃 Pumpkin Soup · 60g (2× XP on next focus block)', () => {
+      mark(); S.spent += 60; S.buff.xp = (S.buff.xp || 0) + 1; save(); draw();
+      sfx('level'); addFloat('🎃 2× XP Buff!', 240, 160, '#ffd23f'); shut();
+    }, gold() < 60],
+    ['🌽 Cornbread · 50g (+3 instant growth ticks on all crops)', () => {
+      mark(); S.spent += 50;
+      S.plots.forEach(e => { if (e && e.c && grown(e) < 100) e.at -= 3; });
+      save(); draw(); sfx('pop'); addFloat('🌽 Crops boosted!', 240, 160, '#9fd86b'); shut();
+    }, gold() < 50]
+  ]);
+}
+
+// Add Kitchen button inside house click & apply buffs on harvest / focus completion
+const _prePlotBuff = plot;
+plot = function(k) {
+  const e = S.plots[k];
+  if (e && e.c && grown(e) >= 100 && S.buff && S.buff.gold > 0) {
+    const bonus = Math.round(CROPS[e.c][2] * 0.5);
+    S.buff.gold--;
+    S.bonus += bonus;
+    addFloat('🍓 +' + bonus + 'g jam!', 240, 120, '#ff8fb1');
+  }
+  _prePlotBuff(k);
+};
+
+const _preSessBuff = sessionDone;
+sessionDone = function() {
+  if (S.buff && S.buff.xp > 0) {
+    S.buff.xp--;
+    S.xpx = (S.xpx || 0) + L[0] * 4;
+    queue.push('🎃 2× XP Soup bonus: +' + (L[0] * 4) + ' XP!');
+  }
+  _preSessBuff();
+};
+
+// 4. Hook Kitchen stove click inside house (around the fireplace/stove area x:14..102, y:210..290)
+const _preGClick5 = G.onclick;
+G.onclick = function(e) {
+  const r = G.getBoundingClientRect(), s = Math.min(r.width / 480, r.height / 470),
+    x = (e.clientX - r.left - (r.width - 480 * s) / 2) / s,
+    y = (e.clientY - r.top - (r.height - 470 * s) / 2) / s - 70;
+  if (inside && !focusing() && x >= 14 && x <= 104 && y >= 200 && y <= 292) {
+    return walk(70, 290, kitchenMenu);
+  }
+  _preGClick5.call(this, e);
+};
+
+// 5. Render only S.plots on the farm grid + Kitchen label inside house + Sprinkler indicator
+const _preScene5 = scene;
+scene = function() {
+  _preScene5();
+  X.save();
+  X.setTransform(2, 0, 0, 2, 0, 140);
+  if (inside) {
+    word('🍳 Kitchen', 58, 206);
+  } else if (S.sprinkler >= 1) {
+    // Draw a crisp little pixel sprinkler between the plot rows
+    R('#53240c', 228, 174, 8, 8);
+    R('#5bb8e8', 230, 172, 4, 4);
+    if (!S.still && Math.floor(clock / 250) % 2 === 0) {
+      R('#d4efff', 224, 170, 2, 2);
+      R('#d4efff', 238, 170, 2, 2);
+      R('#d4efff', 226, 166, 2, 2);
+      R('#d4efff', 236, 166, 2, 2);
+    }
+  }
+  X.restore();
+};
+
+
+// --- Safe Storage: Persistent Storage Request + Auto-Rolling Backups ---
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persist().catch(() => {});
+}
+
+// Keep a rolling backup in 'farm_backup' whenever save() runs (at most once every 30s, or on big changes)
+let _lastBkTime = 0;
+const _origSaveSafe = save;
+save = function() {
+  _origSaveSafe();
+  try {
+    const now = Date.now();
+    if (now - _lastBkTime > 30000) {
+      _lastBkTime = now;
+      localStorage.setItem('farm_backup', JSON.stringify({
+        farm: S,
+        len: typeof L !== 'undefined' ? L : [25, 5],
+        season: typeof season !== 'undefined' ? season : 'spring',
+        at: now
+      }));
+    }
+  } catch (e) {}
+};
+
+// Auto-recovery helper: if 'farm' was ever wiped/corrupted, silently restore from 'farm_backup'
+(function() {
+  try {
+    const raw = localStorage.getItem('farm');
+    const bkRaw = localStorage.getItem('farm_backup');
+    if ((!raw || raw === 'null' || raw === '{}') && bkRaw) {
+      const bk = JSON.parse(bkRaw);
+      if (bk && bk.farm && Array.isArray(bk.farm.p)) {
+        localStorage.setItem('farm', JSON.stringify(bk.farm));
+        if (bk.len) localStorage.setItem('len', JSON.stringify(bk.len));
+        if (bk.season) localStorage.setItem('season', JSON.stringify(bk.season));
+        location.reload();
+      }
+    }
+  } catch (e) {}
+})();
+
+// Show backup status & one-tap restore button in Settings modal
+const bkRow = document.createElement('div');
+bkRow.className = 'row';
+const bkRestoreBtn = btn(bkRow, '🛟 Restore Auto-Backup', () => {
+  try {
+    const bkRaw = localStorage.getItem('farm_backup');
+    if (!bkRaw) return pop('Auto-Backup', 'No auto-backup saved yet—keep studying for a moment and one will be created!');
+    const bk = JSON.parse(bkRaw);
+    if (!bk || !bk.farm) return pop('Auto-Backup', 'Backup looks empty.');
+    const when = bk.at ? new Date(bk.at).toLocaleString() : 'recently';
+    menu('🛟 Restore Auto-Backup', [
+      ['Saved: ' + when, shut, true],
+      ['Restore this snapshot now', () => {
+        put('farm', bk.farm);
+        if (bk.len) put('len', bk.len);
+        if (bk.season) put('season', bk.season);
+        location.reload();
+      }]
+    ]);
+  } catch (e) {}
+});
+if (typeof set !== 'undefined' && typeof closeRow !== 'undefined') {
+  set.insertBefore(bkRow, closeRow);
+}
+
 if(!S.seen){S.seen=1;save();menu('Welcome, farmer!',[['Tap places to walk there',shut],['Hold your farmer for outfits',shut],['Focus to grow crops and animals',shut]])}
 </script>
 </body></html>
