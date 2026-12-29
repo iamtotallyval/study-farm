@@ -1825,6 +1825,66 @@ if (typeof set !== 'undefined' && typeof closeRow !== 'undefined') {
   set.insertBefore(bkRow, closeRow);
 }
 
+
+// --- Layering & Label Anti-Overlap Fix ---
+// Redraws the Farmer, Pets (Cat/Dog), Pen Animals (Chicken/Cow/Sheep), and NPCs ON TOP
+// of all house/barn/rug/bed/tank overlays, and repositions overlapping labels cleanly.
+const _preSceneLayerFix = scene;
+scene = function() {
+  _preSceneLayerFix();
+  X.save();
+  X.setTransform(2, 0, 0, 2, 0, 140);
+
+  if (inside) {
+    // 1. Inside: draw Cat & Dog on top of rugs/beds/furniture
+    ['Cat', 'Dog'].filter(n => S.own.includes(n)).forEach((n, i) => {
+      const lx = 70 + i * 300, ly = 320;
+      sprite(X, n, lx, ly, 3);
+      word(S.names[n] || n, lx + 15, ly - 4);
+    });
+    // 2. Inside: draw Farmer on top of everything
+    const w = me.x !== me.tx || me.y !== me.ty;
+    const step = w ? Math.floor(clock / 160) % 2 * 2 : 0;
+    person(Math.round(me.x), Math.round(me.y), col('h'), col('S'), col('P'), col('H'), S.look.o || 0, step);
+    word(S.me, me.x + 16, me.y - 6);
+  } else {
+    // 1. Outside: draw Pen Animals on top of the expanded barn/fence/hay/trough overlays
+    const ownedPen = ['Chicken', 'Cow', 'Sheep'].filter(n => S.own.includes(n));
+    ownedPen.forEach((n, i) => {
+      const ax = 342 + i * 38;
+      const ay = 72 + (S.still ? 0 : Math.floor(clock / 500 + i) % 2 * 3);
+      sprite(X, n, ax, ay, 3);
+      if ((S.grow ?? S.ticks) - (S.made[n] || 0) >= 10) {
+        word('!', ax + 14, ay - 4);
+      }
+    });
+    // Re-stamp 'Animal pen' cleanly below the pen so it never collides with animals
+    word('Animal pen', 395, 126);
+
+    // 2. Outside: draw NPCs on top of path/trees/rocks
+    folk.forEach(([n, x, y, , h, s, p], i) => {
+      person(x, y, h, s, p, ['#ff8fb1', '#3f6fd0', '#ffd23f'][i], [1, 3, 4][i], 0);
+      word(n, x + 16, y - 6);
+    });
+
+    // 3. Outside: draw Cat & Dog on top of plots/paths/decorations
+    ['Cat', 'Dog'].filter(n => S.own.includes(n)).forEach((n, i) => {
+      const a = pets[n];
+      if (!a) return;
+      sprite(X, n, Math.round(a[0]), Math.round(a[1]), 3);
+      word(S.names[n] || n, Math.round(a[0]) + 15, Math.round(a[1]) - 4);
+    });
+
+    // 4. Outside: draw Farmer on the very top layer
+    const w = me.x !== me.tx || me.y !== me.ty;
+    const step = w ? Math.floor(clock / 160) % 2 * 2 : 0;
+    person(Math.round(me.x), Math.round(me.y), col('h'), col('S'), col('P'), col('H'), S.look.o || 0, step);
+    word(S.me, me.x + 16, me.y - 6);
+  }
+
+  X.restore();
+};
+
 if(!S.seen){S.seen=1;save();menu('Welcome, farmer!',[['Tap places to walk there',shut],['Hold your farmer for outfits',shut],['Focus to grow crops and animals',shut]])}
 </script>
 </body></html>
