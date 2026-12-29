@@ -565,9 +565,9 @@ sky();R(c[0],0,0,480,400);[[-6,-34],[24,-44],[68,-36],[96,-48],[140,-32],[188,-4
 R('#d8b074',0,246,480,30);R('#d8b074',56,100,30,160);
 const hw=[76,96,120][S.home];R('#53240c',16,40,hw,70);R(['#b98452','#e8c48a','#d7d2e8'][S.home],20,44,hw-8,62);for(let j=0;j<30;j++)R(['#7a4a26','#c4432f','#5b4a9c'][S.home],10+j,42-j,hw+12-j*2,1);R('#53240c',58,72,26,38);R('#ffd23f',76,90,4,4);R('#53240c',28,58,20,20);R('#ffe58a',31,61,14,14);R('#53240c',37,61,2,14);R('#7a4a26',26,14,10,22);word('Home',60,124);
 R('#a86c38',330,40,130,66);R(c[0],336,46,118,54);for(let x=330;x<=460;x+=18){R('#8a5328',x,34,5,16);R('#8a5328',x,98,5,16)}R('#53240c',396,22,62,46);R('#c4432f',399,25,56,40);for(let j=0;j<18;j++)R('#8e2f22',418-j*1.5,6+j,18+j*3,1);R('#fff8ea',415,40,24,28);R('#6b3f1f',418,43,18,25);R('#fff8ea',426,43,2,25);R('#ffe58a',423,29,8,8);
-['Chicken','Cow','Sheep'].filter(n=>S.own.includes(n)).forEach((n,i)=>{sprite(X,n,342+i*38,72+(S.still?0:Math.floor(clock/500+i)%2*3),3);if((S.grow??S.ticks)-(S.made[n]||0)>=10)word('!',356+i*38,70)});word('Animal pen',395,126);
+['Chicken','Cow','Sheep'].filter(n=>S.own.includes(n)).forEach((n,i)=>{sprite(X,n,342+i*38,72+(S.still?0:Math.floor(clock/500+i)%2*3),3);if((S.grow??S.ticks)-(S.made[n]||0)>=10)word('!',356+i*38,70)});
 E('#3d8fc4',340,290,130,90);E('#5bb8e8',346,295,118,78);word('Pond',405,286);if(cast){R('#fff',400,325,6,6);if(bite)word('!',403,315)}
-for(let i=S.field*21;i<Math.min(S.field*21+21,S.p.length+S.plots.length);i++){const[x,y]=plotAt(i%21),q=S.p[i],d=q?null:S.plots[i-S.p.length];R('#53240c',x-2,y-1,38,31);R('#7a4a26',x,y,34,28);for(let j=4;j<28;j+=9)R('#935c31',x+2,y+j,30,3);
+for(let i=S.field*21;i<Math.min(S.field*21+21,S.plots.length);i++){const[x,y]=plotAt(i%21),q=null,d=S.plots[i];R('#53240c',x-2,y-1,38,31);R('#7a4a26',x,y,34,28);for(let j=4;j<28;j+=9)R('#935c31',x+2,y+j,30,3);
 if(!q)R('#ffdf9b',x,y+26,34,2);else if(i===S.cur)R('#ffd23f',x,y-3,34,3);const v=q?points(q):d.c?grown(d):0;if(v){X.setTransform(4, 0, 0, 4, (x-3)*2, (y+68)*2);crop(X,q?Object.keys(CROPS)[i%11]:d.c,0,0,v);X.setTransform(2, 0, 0, 2, 0, 140)}
 if(d&&d.c&&v>=100){const z=S.still||Math.floor(clock/400+i)%2?3:2;R('#ffd23f',x+28,y-12,z,z*4);R('#ffd23f',x+28-z*1.5,y-12+z*1.5,z*4,z)}}
 [[14,150],[30,200],[436,190]].forEach(([x,y])=>tree(x,y,c[1]));
@@ -582,9 +582,9 @@ if(L>=40)tree(300,180,'#ffd23f');if(L>=45){R('#53240c',92,-30,3,40);R('#8e5bb5',
 if(L>=50)for(let i=0;i<24;i++){const q=(clock/20+i*9)%40;R(['#ffd23f','#ff8fb1','#7fe0ff'][i%3],240+Math.cos(i*.8)*q,-20+Math.sin(i*.8)*q,4,4)}
 [[108,196],[420,252],[300,382],[60,236]].forEach(([x,y])=>{E('#6f7580',x,y,18,12);E('#a9adb8',x+2,y,13,8)});
 R('#8a5328',232,296,60,16);R('#53240c',236,312,5,16);R('#53240c',283,312,5,16);R('#fff',248,298,18,10);
-folk.forEach(([n,x,y,,h,s,p],i)=>{person(x,y,h,s,p,['#ff8fb1','#3f6fd0','#ffd23f'][i],[1,3,4][i],0);word(n,x+16,y-4)})}
+}
 if(!inside)['Cat','Dog'].filter(n=>S.own.includes(n)).forEach((n,i)=>{const a=pets[n],tx=me.x+(i?34:-30),ty=me.y+20;if(!S.still){a[0]+=(tx-a[0])*.05;a[1]+=(ty-a[1])*.05}sprite(X,n,Math.round(a[0]),Math.round(a[1]),3);word(S.names[n]||n,a[0]+15,a[1]-2)});
-person(Math.round(me.x),Math.round(me.y),col('h'),col('S'),col('P'),col('H'),S.look.o||0,step);word(S.me,me.x+16,me.y-4);
+
 X.setTransform(2, 0, 0, 2, 0, 0);if(!inside&&S.wx!=='off')for(let i=0;i<80;i++){const rain=S.wx==='rain',v={rain:.3,snow:.04,petals:.06}[S.wx],y=(i*67+(S.still?0:clock*v))%470,x=(i*53+(rain?0:Math.sin(y/30+i)*14)+480)%480;R({rain:'#d4efff',snow:'#fff',petals:'#ff9fc4'}[S.wx],x,y,rain?2:5,rain?10:5)}};
 frame=function(t){const dt=Math.min(50,t-lastT);lastT=t;clock=t;
 if(focusing()){inside=false;me.x=me.tx=246;me.y=me.ty=266;me.then=null;cast=0}
@@ -620,7 +620,7 @@ if(near(330,20,140,110))return walk(304,150,pen);
 if(near(340,290,130,100))return walk(330,350,fish);
 if(near(230,290,64,40))return walk(262,325,()=>open('quests'));
 for(const[n,a,b,sub]of folk)if(near(a,b-15,34,64))return walk(a+44,b+44,()=>{const d=today(),t=d.m.length+d.b.length;menu(n,[['“Ready for some '+sub.slice(3)+'?”',()=>{const i=S.p.findIndex(p=>p.k===sub.split(' ')[0]&&!full(p));if(i>=0){S.cur=i;save();draw()}shut();open('quests')}],[t+' questions ticked today',shut,true]])});
-for(let i=S.field*21;i<Math.min(S.field*21+21,S.p.length+S.plots.length);i++){const[a,b]=plotAt(i%21);if(near(a,b,36,32))return walk(a+17,b+40,()=>{if(i<S.p.length){S.cur=i;save();draw();open('quests')}else plot(i-S.p.length)})}
+for(let i=S.field*21;i<Math.min(S.field*21+21,S.plots.length);i++){const[a,b]=plotAt(i%21);if(near(a,b,36,32))return walk(a+17,b+40,()=>plot(i))}
 walk(x,y)};
 // layout: overlay timer, full screen, settings
 const wrap=document.createElement('div');wrap.id='wrap';G.before(wrap);wrap.append(G);const over=document.createElement('b');over.id='over';wrap.append(over);
