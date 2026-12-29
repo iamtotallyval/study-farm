@@ -1,135 +1,185 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Study Farm Quest Board</title>
-<meta name="claude:search" content="A cozy pixel farming game style study tracker for Chemistry and Physics Unit 5 past papers. Tick question tiles, complete each paper as a quest, earn gold and grow a crop for every finished paper. Silent.">
+<title>Study Farm</title>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--sky:#a9dcef;--grass:#83bd50;--soil:#9a6236;--wood:#b36b31;--edge:#57290f;--paper:#ffe3a3;--slot:#f6c878;--ink:#4a2008;--done:#c5e47f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--sky:#222a52;--grass:#305535;--soil:#5c3a22;--wood:#723f1e;--edge:#24110a;--paper:#dcb97c;--slot:#c29a5d;--done:#9fbd62}}
-:root[data-theme=dark]{color-scheme:dark;--sky:#222a52;--grass:#305535;--soil:#5c3a22;--wood:#723f1e;--edge:#24110a;--paper:#dcb97c;--slot:#c29a5d;--done:#9fbd62}
+:root{--wood:#b96a2c;--edge:#53240c;--paper:#ffdf9b;--slot:#f3bd6a;--done:#bfe27a;--ink:#48200a}
+body[data-s=spring]{--wood:#c4607c;--slot:#ffc2cf}body[data-s=fall]{--wood:#9c4424;--slot:#f5a550}body[data-s=winter]{--wood:#56699f;--slot:#cdd6ff}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--grass) radial-gradient(#0002 2px,transparent 3px) 0 0/22px 22px;font-family:"Pixelify Sans",monospace;color:var(--ink)}
-main{max-width:460px;margin:auto;padding:12px}
-header{background:var(--sky);border:4px solid var(--edge);text-align:center;padding:8px;font-size:1.1rem}
-h1{margin:0;font-size:1.7rem}
-.farm{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;background:var(--soil);border:4px solid var(--edge);margin:8px 0;padding:5px;text-align:center;min-height:42px;font-size:1.2rem}
-.board{background:var(--wood);border:4px solid var(--edge);box-shadow:inset 0 0 0 4px #e09a52;padding:12px}
-.paper{background:var(--paper);border:4px solid var(--edge);padding:12px}
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-button,input,select{font:inherit;color:var(--ink);background:var(--slot);border:3px solid var(--edge);border-radius:4px}
-button{cursor:pointer;box-shadow:inset -3px -3px 0 #0002}
-button:focus-visible,input:focus-visible{outline:3px solid #fff}
-.tabs button{padding:4px 8px}
-[aria-current=true]{background:#fff3c9;transform:translateY(-3px)}
-input,select{padding:3px 6px;width:100%}
-label{display:block;margin-bottom:6px}
-.row{display:flex;gap:8px}.row label{flex:1}
-h2{font-size:1.15rem;margin:12px 0 8px;border-bottom:4px dotted var(--wood)}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.q{aspect-ratio:1;font-size:1.3rem;position:relative}
-.big{display:block;width:100%;margin-bottom:8px;padding:10px;text-align:left;font-size:1.15rem}
-.q[aria-pressed=true],.big[aria-pressed=true]{background:var(--done)}
-.q[aria-pressed=true]::after{content:"✔";position:absolute;right:4px;top:0;color:#27701f;font-size:1.3rem}
-.bar{height:22px;border:4px solid var(--edge);background:var(--slot)}
-.fill{height:100%;background:#4c9c35;transition:width .3s}
-.pop{animation:pop .4s steps(4)}@keyframes pop{50%{transform:scale(1.18) rotate(-4deg)}}
-.fx{position:fixed;pointer-events:none;font-size:1.3rem;z-index:5;animation:fly .8s ease-out forwards}
-@keyframes fly{to{transform:translate(var(--x),var(--y));opacity:0}}
-#win{position:fixed;inset:0;background:#0007;display:none;place-items:center;padding:20px;z-index:4}
-#win .paper{border-width:6px;text-align:center;max-width:320px;font-size:1.2rem;animation:pop .5s steps(5)}
-#win button{padding:6px 18px}
-.huge{font-size:3.5rem}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}.fx{display:none}}
-body[data-s=spring]{--sky:#ffd1e8;--grass:#8fd16a;--wood:#d9648f;--slot:#ffc2d6;--done:#b9ec8a}
-body[data-s=summer]{--sky:#8fe3ff;--grass:#4fc46a;--wood:#e8892b;--slot:#ffd75e;--done:#8fe8c4}
-body[data-s=fall]{--sky:#ffc98a;--grass:#c98a34;--wood:#a6432a;--slot:#ffb45c;--done:#e6d55a}
-body[data-s=winter]{--sky:#c9d8ff;--grass:#b8d8ee;--wood:#5b6fc0;--slot:#d6ccff;--done:#a8e6f0}
-.seasons,.pomo{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
-.seasons button,.pomo button{padding:4px 10px}
-.pomo{background:var(--paper);border:4px solid var(--edge);padding:8px}
-#plant{font-size:2.2rem}#clock{font-size:1.9rem}#mode{width:100%;text-align:center}
-button,input,select{min-height:44px;touch-action:manipulation}
-@media(min-width:700px){
-main{max-width:1150px;display:grid;grid-template-columns:2fr 3fr;gap:14px;align-items:start;padding:16px}
-.side{position:sticky;top:12px}
-.grid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}
-body{font-size:18px}
-}
-</style>
-</head>
-<body>
-<main><div class="side">
-<header><h1>🐔 Study Farm 🌻</h1><div id="stats"></div></header>
-<div class="seasons" id="seasons"></div>
-<iframe title="Study music" src="https://www.youtube.com/embed/iZ-8ctTq0pc" style="width:100%;aspect-ratio:16/9;border:4px solid var(--edge);margin-top:8px" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-<div class="farm" id="farm" aria-label="Your crops"></div>
-<div class="pomo" style="margin-bottom:8px"><div id="mode"></div><span id="plant"></span><span id="clock"></span><button id="go"></button><button id="stop">Reset</button></div>
+body{margin:0;background:#2e4a2a;color:var(--ink);font:18px "Pixelify Sans",monospace;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+main{max-width:1150px;margin:auto;padding:12px;display:grid;gap:12px;align-items:start}
+@media(min-width:700px){main{grid-template-columns:1fr 1fr}}
+.box{background:var(--paper);border:4px solid var(--edge);box-shadow:0 0 0 4px var(--wood),0 0 0 7px var(--edge);padding:10px;margin:7px 7px 14px}
+button,input,select{font:inherit;color:var(--ink);background:var(--slot);border:3px solid var(--edge);min-height:44px;touch-action:manipulation}
+button{cursor:pointer;box-shadow:inset -3px -3px 0 #0003,inset 3px 3px 0 #fff6}
+button:disabled{opacity:.55}button:focus-visible{outline:3px solid #fff}
+canvas{image-rendering:pixelated;display:block}
+#scene{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:8px}
+#clock{font-size:2rem}#gold{font-size:1.4rem}
+iframe{width:100%;aspect-ratio:16/9;border:4px solid var(--edge)}
+nav{display:flex;gap:6px;margin:0 7px 8px}nav button{flex:1}
+[aria-current=true],[aria-pressed=true]{background:var(--done)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.cards small{display:block}
+input{width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:8px 0}
+.q{aspect-ratio:1;font-size:1.3rem}.big{width:100%;margin-bottom:8px;text-align:left}
+.bar{height:22px;border:4px solid var(--edge);background:var(--slot);margin-top:8px}.fill{height:100%;background:#4c9c35}
+#shop canvas{width:48px;height:48px;margin:auto}
+h2{margin:8px 0;font-size:1.2rem}
+#win{position:fixed;inset:0;background:#0008;display:none;place-items:center}
+#win .box{max-width:320px;text-align:center}
+[hidden]{display:none!important}
+</style></head><body>
+<main>
+<div>
+<div class="box"><canvas id="scene" width="200" height="170" aria-label="Your pixel farm"></canvas><div class="row"><b id="gold"></b><span id="rank"></span></div></div>
+<div class="box"><div class="row"><b id="mode"></b><span id="clock"></span><button id="go"></button><button id="stop">Reset</button><button id="gift"></button></div><div class="row">Focus <select id="fl" style="width:auto"><option>25</option><option>50</option></select> Break <select id="bl" style="width:auto"><option>5</option><option>10</option></select></div><div class="row" id="seasons"></div><div class="row" id="weather"></div></div>
+<iframe title="Study music" src="https://www.youtube.com/embed/iZ-8ctTq0pc" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
-<div class="board"><div class="paper">
-<div class="tabs" id="tabs"></div>
-<label>Quest name <input id="name"></label>
-<div class="row"><label>MCQs <select id="m"></select></label><label>Total questions <select id="t"></select></label></div>
-<div class="bar"><div class="fill" id="fill"></div></div>
-<div id="count"></div>
-<h2>⛏️ Multiple choice</h2><div class="grid" id="mcq"></div>
-<h2>📜 Big quests</h2><div id="big"></div>
-</div></div>
+<div>
+<div class="row" style="margin-bottom:12px"><button id="undo">↩️ Undo</button></div><nav id="nav"><button data-t="quests">📜 Quests</button><button data-t="farm">🌾 Farm</button><button data-t="shop">💰 Shop</button></nav>
+<section id="quests">
+<div class="box"><h2>📅 Today’s quests</h2><div id="daily"></div></div>
+<div class="box"><div class="cards" id="tabs"></div><div class="row"><button id="addC">+ Chem</button><button id="addP">+ Phy</button><button id="del">Remove quest</button></div></div>
+<div class="box"><input id="name" aria-label="Quest name"><div class="row">MCQs <select id="m"></select> Total <select id="t"></select></div><div class="bar"><div class="fill" id="fill"></div></div><div id="count"></div><h2>Multiple choice</h2><div class="grid" id="mcq"></div><h2>Big quests</h2><div id="big"></div></div>
+</section>
+<section id="farm" hidden><div class="box"><h2>Your farmer</h2><input id="me" maxlength="12" aria-label="Farmer name"><h2>Your pets</h2><div id="pets"></div><h2>Backup</h2><div class="row"><button id="save">Save backup</button><button id="load">Restore</button><input type="file" id="file" accept=".json,application/json" hidden></div><p id="note"></p><h2>Your fields</h2><div id="fields"></div></div></section>
+<section id="shop" hidden><div class="box"><h2>General store</h2><div class="cards" id="goods"></div></div></section>
+</div>
 </main>
-<div id="win" role="dialog" aria-modal="true"><div class="paper"><div class="huge">🏆</div><h2>Quest complete!</h2><p id="wintext"></p><button id="ok">Collect reward</button></div></div>
+<div id="win"><div class="box"><h2 id="wtitle"></h2><p id="wtext"></p><button id="ok">Collect</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const crops=['🥕','🍓','🌽','🍅','🎃','🍆','🍇','🌻','🍉'];
-const fresh=()=>crops.map((_,i)=>({name:(i<5?'Chem U5 paper '+(i+1):'Phy U5 paper '+(i-4)),m:i<5?16:10,t:20,done:[]}));
-let S={cur:0,p:fresh()};
-try{const v=JSON.parse(localStorage.getItem('farm'));
-if(v)S=v;else{const old=JSON.parse(localStorage.getItem('u5jan23'));if(old){S.p[0].done=old;S.p[0].name='Chem U5 Jan 2023'}}}catch(e){}
-const save=()=>{try{localStorage.setItem('farm',JSON.stringify(S))}catch(e){}};
-const full=p=>p.done.length===p.t;
-for(let n=0;n<=30;n++)$('m').add(new Option(n));
-for(let n=1;n<=30;n++)$('t').add(new Option(n));
-function burst(el){const r=el.getBoundingClientRect();['✨','⭐','💛','✨','🌱','⭐'].forEach((c,i)=>{const s=document.createElement('span');s.className='fx';s.textContent=c;s.style.left=r.left+r.width/2-10+'px';s.style.top=r.top+r.height/2-10+'px';s.style.setProperty('--x',Math.cos(i*1.05)*65+'px');s.style.setProperty('--y',Math.sin(i*1.05)*65+'px');document.body.append(s);setTimeout(()=>s.remove(),800)})}
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const fresh=()=>Array.from({length:9},(_,i)=>({name:i<5?'Chem U5 paper '+(i+1):'Phy U5 paper '+(i-4),m:i<5?16:10,t:20,done:[],k:i<5?'⚗️':'🧲'}));
+let S=load('farm')||{cur:0,p:fresh()};
+S.own=S.own||[];S.bonus=S.bonus||0;S.gifts=S.gifts||0;
+S.p.forEach((q,i)=>{q.k=q.k||(i<5?'⚗️':'🧲');q.id=q.id||'q'+i+Date.now()});
+S.me=S.me||'Farmer';S.names=S.names||{};S.wx=S.wx||'off';
+function today(){const d=new Date().toDateString();if(!S.day||S.day.d!==d)S.day={d,m:[],b:[],f:0,paid:[]};return S.day}
+const goals=()=>{const d=today();return[['Tick 16 MCQs',d.m.length,16,40],['Finish 4 big questions',d.b.length,4,60],['Do 2 focus sessions',d.f,2,40]]};
+function reward(){const d=today();goals().forEach(([n,v,t,g],i)=>{if(v>=t&&!d.paid.includes(i)){d.paid.push(i);S.bonus+=g;if(d.paid.length===3)S.gifts++;pop('📅 Daily quest done!',n+': +'+g+'g')}})}
+let past=[];const mark=()=>{past.push(JSON.stringify(S));if(past.length>20)past.shift()};
+const save=()=>put('farm',S),full=p=>p.done.length===p.t;
+function points(p){const a=p.done.filter(n=>n<=p.m).length,big=p.t-p.m,w=p.m&&big>0?30:p.m?100:0;
+return Math.round((p.m?a/p.m*w:0)+(big>0?(p.done.length-a)/big*(100-w):0))}
+const items=[['Flowers',60],['Chicken',100],['Oak tree',180],['Cat',300],['Cow',500],['Dog',650],['Fountain',800],['Cottage',1200],['Statue',2000]];
+const earned=()=>S.bonus+S.p.reduce((s,q)=>s+q.done.reduce((x,n)=>x+(n<=q.m?5:30),0)+(full(q)?100:0),0);
+const gold=()=>Math.max(0,earned()-items.reduce((s,x)=>s+(S.own.includes(x[0])?x[1]:0),0));
+// original pixel sprites
+const C={k:'#3a2116',w:'#fff8ea',r:'#d8432f',y:'#ffd23f',o:'#e98a2b',g:'#3f8f35',l:'#74c24a',b:'#8a5328',s:'#a9adb8',u:'#5bb8e8',p:'#f48fb1'};
+const PETS=['Chicken','Cat','Cow','Dog'];
+const art={
+Farmer:['..yyyy....','.yyyyyy...','..ooko....','..oooo....','.ruuur....','.ouuuo....','..uuu.....','..b.b.....'],
+Flowers:['..........','.p....y...','pyp..yoy..','.p....y...','.g..r.g...','.g.ryrg...','lgl.rlgl..','.g..g.g...'],
+Chicken:['....rr....','...wwww...','...wkwwo..','w..wwww...','wwwwwww...','.wwwwww...','..wwww....','...o.o....'],
+'Oak tree':['...gggg...','.ggllggg..','glllgggllg','gllggglllg','.ggggggg..','...gbbg...','....bb....','...bbbb...'],
+Cat:['.o...o....','.oo.oo....','.okoko....','.ooooo...o','..ooo....o','.ooooo..o.','.ooooooo..','.o.o.o....'],
+Cow:['k......k..','.wwwwww...','.wkwwkw...','.wppppw...','wwkkwwww..','wkkkwwkww.','wwwwwwkww.','.k.k..k.k.'],
+Dog:['.bb..bb...','.bbbbbb...','.bkbbkb...','..bwkw....','..bwww..b.','.bbbbbbbb.','.bbbbbbb..','.b.b.b.b..'],
+Fountain:['....u.....','..u.u.u...','.u..s..u..','....s.....','..sssss...','...sss....','suuuuuuus.','.sssssss..'],
+Cottage:['....rr....','..rrrrrr..','.rrrrrrrr.','rrrrrrrrrr','.wwwwwwww.','.wuwwbbww.','.wwwwbbww.','.wwwwbbww.'],
+Statue:['....y.....','...yyy....','....y.....','..yyyyy...','....y.....','...yyy....','..sssss...','.sssssss..']};
+function sprite(g,n,x,y,z=1){art[n].forEach((row,j)=>[...row].forEach((c,i)=>{if(C[c]){g.fillStyle=C[c];g.fillRect(x+i*z,y+j*z,z,z)}}))}
+let season=load('season');try{season=season||localStorage.getItem('season')}catch(e){}season=season||'spring';
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let pos={Farmer:[10,132,1],Chicken:[50,150,1],Cat:[90,134,-1],Cow:[130,150,1],Dog:[170,134,-1]},sparks=0,hearts={},clock=0;
+function scene(){
+const g=$('scene').getContext('2d'),R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const h=new Date().getHours(),night=h<6||h>=19,dusk=h>=17&&h<19;
+R(night?'#202a5c':dusk?'#f7a26b':'#9bd9f5',0,0,200,34);
+R(night?'#fff8ea':'#ffd23f',170,7,10,10);
+if(night)for(let i=0;i<16;i++)R('#fff',(i*47)%200,(i*13)%26,1,1);
+const G={spring:['#7cc456','#f48fb1'],summer:['#5fb33f','#2f8a35'],fall:['#c7973d','#d9622b'],winter:['#dfeaf5','#9fc0d8']}[season];
+R(G[0],0,34,200,136);
+for(let i=0;i<80;i++)R('#0002',(i*37)%198,36+(i*53)%132,2,1);
+for(let x=0;x<200;x+=18){R('#6b3f1f',x+6,30,3,10);R(G[1],x,19,15,13);R(G[1],x+3,15,9,5);R('#fff4',x+3,21,4,3)}
+for(let x=0;x<200;x+=12){R('#8a5328',x,38,3,10)}R('#a86c38',0,41,200,2);
+S.p.slice(0,21).forEach((q,i)=>{const x=10+(i%7)*26,y=66+Math.floor(i/7)*19,v=points(q);
+R('#7a4a26',x,y,20,14);R('#935c31',x+1,y+3,18,2);R('#935c31',x+1,y+9,18,2);
+if(i===S.cur){R('#ffd23f',x,y-2,20,2)}
+if(v){for(const d of[3,12]){if(v<34)R('#3f8f35',x+d+2,y+6,2,4);else{R('#3f8f35',x+d+2,y+2,2,9);R('#74c24a',x+d,y+4,6,3);if(v>=67)R('#74c24a',x+d+1,y,4,3);if(v===100)R(['#e98a2b','#d8432f','#ffd23f'][i%3],x+d,y-1,6,6)}}}});
+[['Cottage',2,44],['Oak tree',30,44],['Fountain',120,44],['Statue',146,44],['Flowers',174,44]].forEach(([n,x,y])=>{if(S.own.includes(n))sprite(g,n,x,y,2)});
+g.font='7px "Pixelify Sans",monospace';g.textAlign='center';
+for(const n in pos)if(n==='Farmer'||S.own.includes(n)){const a=pos[n],x=Math.round(a[0]),y=a[1]+(still?0:Math.floor(clock/300+x/9)%2);sprite(g,n,x,y,2);
+const t=n==='Farmer'?S.me:S.names[n]||n;g.fillStyle='#000a';g.fillText(t,x+10,y-1);g.fillStyle='#fff';g.fillText(t,x+9,y-2);
+if(hearts[n]>clock){g.fillStyle='#e0355a';g.fillText('♥',x+9,y-10)}}
+if(night)R('#10184055',0,34,200,136);
+if(S.wx!=='off')for(let i=0;i<45;i++){const v={rain:.12,snow:.02,petals:.028}[S.wx],y=(i*37+(still?0:clock*v))%170,x=(i*53+(S.wx==='rain'?0:Math.sin(y/14+i)*7)+200)%200;
+R({rain:'#d4efff',snow:'#fff',petals:'#ff9fc4'}[S.wx],x,y,S.wx==='rain'?1:2,S.wx==='rain'?5:2)}
+if(sparks>0){sparks--;for(let i=0;i<14;i++)R(i%2?'#ffd23f':'#fff',Math.random()*196,40+Math.random()*96,3,3)}}
+let lastT=0,drawn=0;
+function frame(t){const dt=Math.min(50,t-lastT);lastT=t;clock=t;
+if(!still)for(const n in pos){const a=pos[n];a[0]+=a[2]*dt*.008;if(a[0]<2){a[0]=2;a[2]=1}if(a[0]>178){a[0]=178;a[2]=-1}if(Math.random()<.003)a[2]*=-1}
+if(t-drawn>33){drawn=t;scene()}requestAnimationFrame(frame)}
+function pop(title,text){$('wtitle').textContent=title;$('wtext').textContent=text;$('win').style.display='grid'}
+$('ok').onclick=()=>{$('win').style.display='none';sparks=6};
+const btn=(box,html,fn)=>{const b=document.createElement('button');b.textContent=html;b.onclick=fn;box.append(b);return b};
 function draw(){
-const p=S.p[S.cur],fin=S.p.filter(full).length,gold=S.p.reduce((a,q)=>a+q.done.length*10+(full(q)?100:0),0);
-$('stats').textContent='💰 '+gold+'g  ⭐ '+fin+' of 9 papers harvested';
-$('farm').innerHTML=S.p.map((q,i)=>'<span>'+(full(q)?crops[i]:q.done.length?'🌱':'▫️')+'</span>').join('');
-$('tabs').innerHTML='';
-S.p.forEach((q,i)=>{const b=document.createElement('button');b.textContent=(i<5?'⚗️'+(i+1):'🧲'+(i-4))+(full(q)?' ✔':'');b.title=q.name;b.setAttribute('aria-current',i===S.cur);b.onclick=()=>{S.cur=i;save();draw()};$('tabs').append(b)});
-$('name').value=p.name;$('m').value=p.m;$('t').value=p.t;
-$('fill').style.width=p.done.length/p.t*100+'%';
-$('count').textContent=p.done.length+' of '+p.t+' done';
-$('mcq').innerHTML='';$('big').innerHTML='';
-for(let n=1;n<=p.t;n++){const b=document.createElement('button'),on=p.done.includes(n),mc=n<=p.m;
-b.id='q'+n;b.className=mc?'q':'big';b.textContent=mc?n:(on?'✅ ':'⬜ ')+'Question '+n;b.setAttribute('aria-pressed',on);
-b.onclick=()=>{p.done=on?p.done.filter(x=>x!==n):[...p.done,n];save();draw();
-if(!on){const e=$('q'+n);e.classList.add('pop');burst(e);if(full(p)){$('wintext').textContent=p.name+': you grew a '+crops[S.cur]+' and earned a 100g bonus!';$('win').style.display='grid';$('ok').focus()}}};
-$(mc?'mcq':'big').append(b)}
-}
+const p=S.p[S.cur],e=earned();
+$('gold').textContent='💰 '+gold()+'g';
+$('rank').textContent=e>=2000?'Legend':e>=1200?'Hero':e>=600?'Knight':e>=200?'Adventurer':'Novice';
+$('gift').textContent='🎁 '+S.gifts;$('gift').disabled=!S.gifts;
+for(const id of['tabs','mcq','big','goods','fields','daily','pets'])$(id).textContent='';
+goals().forEach(([n,v,t,g])=>{const d=document.createElement('div');d.textContent=(v>=t?'✅ ':'⬜ ')+n+' '+Math.min(v,t)+'/'+t+' · '+g+'g';$('daily').append(d)});
+PETS.filter(n=>S.own.includes(n)).forEach(n=>{const l=document.createElement('label'),i=document.createElement('input');l.textContent=n;i.maxLength=12;i.value=S.names[n]||'';i.placeholder='Name your '+n.toLowerCase();i.onchange=()=>{S.names[n]=i.value;save()};l.append(i);$('pets').append(l)});
+if(!$('pets').children.length)$('pets').textContent='Buy a chicken, cat, cow or dog in the shop.';
+$('me').value=S.me;$('undo').disabled=!past.length;
+S.p.forEach((q,i)=>{const b=btn($('tabs'),q.k+' '+q.name,()=>{S.cur=i;save();draw()}),s=document.createElement('small');s.textContent=full(q)?'✅ Complete':points(q)+'%';b.append(s);b.setAttribute('aria-current',i===S.cur);
+const row=document.createElement('div');row.textContent=(full(q)?'🌾 ':q.done.length?'🌱 ':'🟫 ')+q.name+' · '+points(q)+'%';$('fields').append(row)});
+$('name').value=p.name;$('m').value=p.m;$('t').value=p.t;$('fill').style.width=points(p)+'%';$('count').textContent=points(p)+'% · '+p.done.length+' of '+p.t+' ticked';
+for(let n=1;n<=p.t;n++){const on=p.done.includes(n),mc=n<=p.m;
+const b=btn($(mc?'mcq':'big'),mc?(on?'✔':n):(on?'✅':'⬜')+' Question '+n,()=>{mark();p.done=on?p.done.filter(x=>x!==n):[...p.done,n];
+const d=today(),list=mc?d.m:d.b,key=p.id+':'+n,at=list.indexOf(key);if(!on&&at<0)list.push(key);if(on&&at>=0)list.splice(at,1);
+if(!on)reward();save();draw();if(!on){sparks=3;if(full(p))pop('🏆 Quest complete!',p.name+' harvested. +100g bonus!')}});
+b.className=mc?'q':'big';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label','Question '+n)}
+items.forEach(([n,cost])=>{const own=S.own.includes(n),b=btn($('goods'),n+(own?' ✔':' '+cost+'g'),()=>{mark();S.own.push(n);save();draw();sparks=5});
+const c=document.createElement('canvas');c.width=c.height=10;sprite(c.getContext('2d'),n,0,1);b.prepend(c);b.disabled=own||gold()<cost});
+scene()}
+for(let n=0;n<=30;n++)$('m').add(new Option(n));for(let n=1;n<=30;n++)$('t').add(new Option(n));
 $('name').onchange=e=>{S.p[S.cur].name=e.target.value;save();draw()};
 ['m','t'].forEach(k=>$(k).onchange=e=>{const p=S.p[S.cur];p[k]=+e.target.value;p.done=p.done.filter(n=>n<=p.t);save();draw()});
-$('ok').onclick=()=>{$('win').style.display='none';burst($('farm'))};
-draw();
-const seasons={spring:'🌸 Spring',summer:'☀️ Summer',fall:'🍂 Fall',winter:'❄️ Winter'};
-function season(k){document.body.dataset.s=k;try{localStorage.setItem('season',k)}catch(e){}
-[...$('seasons').children].forEach(b=>b.setAttribute('aria-current',b.dataset.k===k))}
-for(const k in seasons){const b=document.createElement('button');b.dataset.k=k;b.textContent=seasons[k];b.onclick=()=>season(k);$('seasons').append(b)}
-let sk='spring';try{sk=localStorage.getItem('season')||sk}catch(e){}season(sk);
-const len=r=>(r?5:25)*60000;
-let T={rest:false,end:0,left:len(false)};
-try{T=JSON.parse(localStorage.getItem('pomo'))||T}catch(e){}
+function add(k,label,m){mark();S.p.push({id:'q'+Date.now(),k,name:label+' U5 new paper',m,t:20,done:[]});S.cur=S.p.length-1;save();draw()}
+$('addC').onclick=()=>add('⚗️','Chem',16);$('addP').onclick=()=>add('🧲','Phy',10);
+let armed=0;
+$('del').onclick=()=>{const b=$('del');if(S.p.length<2)return;
+if(!armed){b.textContent='Tap again to remove';armed=setTimeout(()=>{armed=0;b.textContent='Remove quest'},3000);return}
+clearTimeout(armed);armed=0;b.textContent='Remove quest';mark();S.p.splice(S.cur,1);S.cur=0;save();draw()};
+[...$('nav').children].forEach(b=>b.onclick=()=>show(b.dataset.t));
+function show(t){for(const b of $('nav').children){b.setAttribute('aria-current',b.dataset.t===t);$(b.dataset.t).hidden=b.dataset.t!==t}}
+function setSeason(k){season=k;document.body.dataset.s=k;try{localStorage.setItem('season',JSON.stringify(k))}catch(e){}for(const b of $('seasons').children)b.setAttribute('aria-current',b.dataset.k===k);scene()}
+[['spring','🌸'],['summer','☀️'],['fall','🍂'],['winter','❄️']].forEach(([k,i])=>btn($('seasons'),i+' '+k,()=>setSeason(k)).dataset.k=k);
+let L=load('len')||[25,5];
+const len=r=>L[r?1:0]*60000;
+let T=load('pomo')||{rest:false,end:0,left:len(false)};
 function tick(){
-if(T.end){T.left=T.end-Date.now();if(T.left<=0){T={rest:!T.rest,end:0,left:len(!T.rest)};keep();burst($('plant'))}}
-const s=Math.ceil(T.left/1000),f=1-T.left/len(T.rest);
-$('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-$('plant').textContent=T.rest?'☕':f<.25?'🌰':f<.55?'🌱':f<.85?'🌿':'🌷';
-$('mode').textContent=T.rest?'Break time, stretch a little':'Focus time, grow your crop';
-$('go').textContent=T.end?'Pause':'Start'}
-function keep(){try{localStorage.setItem('pomo',JSON.stringify(T))}catch(e){}}
-$('go').onclick=()=>{T.end=T.end?0:Date.now()+T.left;keep();tick()};
-$('stop').onclick=()=>{T={rest:false,end:0,left:len(false)};keep();tick()};
-tick();setInterval(tick,500);
-</script>
-</body>
-</html>
+if(T.end){T.left=T.end-Date.now();if(T.left<=0){if(!T.rest){S.gifts++;today().f++;past=[];reward();save()}T={rest:!T.rest,end:0,left:len(!T.rest)};put('pomo',T);draw()}}
+const s=Math.ceil(T.left/1000);$('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+$('mode').textContent=T.rest?'Break':'Focus';$('go').textContent=T.end?'Pause':'Start'}
+$('go').onclick=()=>{T.end=T.end?0:Date.now()+T.left;put('pomo',T);tick()};
+$('stop').onclick=()=>{T={rest:false,end:0,left:len(false)};put('pomo',T);tick()};
+$('gift').onclick=()=>{if(!S.gifts)return;const n=20+10*Math.floor(Math.random()*7);past=[];S.gifts--;S.bonus+=n;save();draw();pop('🎁 Mystery gift!','You found '+n+'g.')};
+$('fl').value=L[0];$('bl').value=L[1];
+$('fl').onchange=$('bl').onchange=()=>{L=[+$('fl').value===50?50:25,+$('bl').value===10?10:5];put('len',L);T={rest:T.rest,end:0,left:len(T.rest)};put('pomo',T);tick()};
+[['off','No weather'],['rain','🌧️'],['snow','❄️ Snow'],['petals','🌸 Petals']].forEach(([k,t])=>{const b=btn($('weather'),t,()=>{S.wx=k;save();for(const c of $('weather').children)c.setAttribute('aria-current',c===b)});b.setAttribute('aria-current',S.wx===k)});
+$('undo').onclick=()=>{if(!past.length)return;S=JSON.parse(past.pop());save();draw()};
+$('me').onchange=e=>{S.me=e.target.value||'Farmer';save()};
+$('scene').onclick=e=>{const c=$('scene'),r=c.getBoundingClientRect(),x=(e.clientX-r.left)*200/r.width,y=(e.clientY-r.top)*170/r.height;
+for(const n in pos){const a=pos[n];if((n==='Farmer'||S.own.includes(n))&&x>a[0]-3&&x<a[0]+23&&y>a[1]-6&&y<a[1]+20){hearts[n]=clock+1500;return}}
+const col=Math.floor((x-10)/26),row=Math.floor((y-66)/19),i=row*7+col;
+if(col>=0&&col<7&&row>=0&&S.p[i]){S.cur=i;save();show('quests');draw();$('name').scrollIntoView({block:'center'})}};
+$('save').onclick=async()=>{const f=new File([JSON.stringify({farm:S,len:L,season})],'study-farm-backup.json',{type:'application/json'});
+if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
+const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const v=JSON.parse(await e.target.files[0].text());
+if(!v.farm||!Array.isArray(v.farm.p)||!v.farm.p.every(q=>Array.isArray(q.done))||!v.farm.p[v.farm.cur])throw 0;
+put('farm',v.farm);put('len',v.len||[25,5]);put('season',v.season||'spring');location.reload()}catch(x){$('note').textContent='That file isn’t a farm backup.'}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+requestAnimationFrame(frame);
+show('quests');setSeason(season);draw();tick();setInterval(tick,500);
+</script></body></html>
