@@ -715,7 +715,7 @@ tick=function(){
 plot=function(k){
   const e=S.plots[k];if(!e)return;
   const day=new Date().toDateString();
-  const [px,py]=plotAt((S.p.length+k)%21);
+  const [px,py]=plotAt(k%21);
   if(!e.c)return menu('Plant a seed',Object.entries(CROPS).map(([n,[,cost,sell,need]])=>[n+' '+cost+'g → '+sell+'g · '+need+' ticks',()=>{mark();S.spent+=cost;S.plots[k]={c:n,at:S.grow??S.ticks};save();draw();bounceScene();addFloat('🌱 '+n,px+17,py,'#9fd86b');shut()},gold()<cost]));
   if(grown(e)<100)return menu(e.c+' '+grown(e)+'%',[[e.w===day?'Watered today':'💧 Water',()=>{e.w=day;e.at-=2;save();draw();bounceScene();addFloat('💧 Watered!',px+17,py,'#7fd8ff');shut()},e.w===day]]);
   const lucky=Math.random()<(e.w?.2:.08),g=CROPS[e.c][2]*(lucky?3:1);
