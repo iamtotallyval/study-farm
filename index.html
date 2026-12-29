@@ -4,60 +4,288 @@
 <title>Study Farm</title>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--wood:#b96a2c;--edge:#53240c;--paper:#ffdf9b;--slot:#f3bd6a;--done:#bfe27a;--ink:#48200a}
-body[data-s=spring]{--wood:#c4607c;--slot:#ffc2cf}body[data-s=fall]{--wood:#9c4424;--slot:#f5a550}body[data-s=winter]{--wood:#56699f;--slot:#cdd6ff}
+:root{
+  --wood:#a86228;--wood-dark:#6e3a12;--wood-light:#cc8546;
+  --edge:#3d1b08;--paper:#fbe8b8;--paper-dim:#efd296;
+  --slot:#e6b875;--done:#9fd86b;--ink:#3b1a07;
+  --cork:#8b5a2b;--cork-dot:#6f431b;
+  --velvet:#3f2c4f;--velvet-trim:#d4a74a;
+  --awning:#c84b31;--awning-stripe:#fff3dc;
+}
+body[data-s=spring]{--wood:#b85874;--wood-dark:#7d2e47;--wood-light:#d97f9a;--slot:#ffc8d4}
+body[data-s=fall]{--wood:#9c4424;--wood-dark:#682912;--wood-light:#c4663f;--slot:#f2b068}
+body[data-s=winter]{--wood:#4d6296;--wood-dark:#2f3f69;--wood-light:#768bc2;--slot:#ced7fa}
+
 *{box-sizing:border-box}
-body{margin:0;background:#2e4a2a;color:var(--ink);font:18px "Pixelify Sans",monospace;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
-main{max-width:1150px;margin:auto;padding:12px;display:grid;gap:12px;align-items:start}
-@media(min-width:700px){main{grid-template-columns:1fr 1fr}}
-.box{background:var(--paper);border:4px solid var(--edge);box-shadow:0 0 0 4px var(--wood),0 0 0 7px var(--edge);padding:10px;margin:7px 7px 14px}
-button,input,select{font:inherit;color:var(--ink);background:var(--slot);border:3px solid var(--edge);min-height:44px;touch-action:manipulation}
-button{cursor:pointer;box-shadow:inset -3px -3px 0 #0003,inset 3px 3px 0 #fff6;border-radius:6px}
-button:disabled{opacity:.55}button:focus-visible{outline:3px solid #fff}
-canvas{image-rendering:pixelated;display:block}
-#scene{width:100%}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:8px}
-#clock{font-size:2rem}#gold{font-size:1.4rem}
-iframe{width:100%;aspect-ratio:16/9;border:4px solid var(--edge)}
-nav{display:flex;gap:6px;margin:0 7px 8px}nav button{flex:1}
-[aria-current=true],[aria-pressed=true]{background:var(--done)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.cards small{display:block}
+body{
+  margin:0;
+  background:radial-gradient(circle at 50% 0%,#3e6138 0%,#263d22 70%,#1b2c18 100%);
+  color:var(--ink);
+  font:18px "Pixelify Sans",monospace;
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+  -webkit-tap-highlight-color:transparent;
+}
+main{max-width:1180px;margin:auto;padding:12px;display:grid;gap:14px;align-items:start}
+@media(min-width:700px){main{grid-template-columns:3fr 2fr}}
+
+/* Base RPG wood-framed box */
+.box{
+  position:relative;
+  background:linear-gradient(180deg,#fff3d0 0%,var(--paper) 100%);
+  border:4px solid var(--edge);
+  border-radius:6px;
+  box-shadow:
+    inset 0 2px 0 #fff9,
+    inset 0 -3px 0 #0002,
+    0 0 0 4px var(--wood),
+    0 0 0 6px var(--wood-light),
+    0 0 0 9px var(--edge),
+    0 8px 16px #0006;
+  padding:12px;
+  margin:9px 9px 18px;
+}
+
+/* iPad-friendly tactile RPG buttons & inputs */
+button,input,select{
+  font:inherit;color:var(--ink);
+  background:var(--slot);
+  border:3px solid var(--edge);
+  min-height:46px;
+  border-radius:6px;
+  touch-action:manipulation;
+}
+button{
+  cursor:pointer;
+  font-weight:700;
+  padding:6px 12px;
+  box-shadow:inset 0 3px 0 #fff7,inset -2px -3px 0 #0003,0 3px 0 var(--edge);
+  transition:transform .06s ease,box-shadow .06s ease;
+}
+button:active{transform:translateY(2px);box-shadow:inset 0 2px 0 #0002,0 1px 0 var(--edge)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input,select{
+  background:#fff8e8;
+  padding:6px 10px;
+  box-shadow:inset 2px 2px 0 #0002;
+}
 input{width:100%}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:8px 0}
-.q{aspect-ratio:1;font-size:1.3rem}.big{width:100%;margin-bottom:8px;text-align:left}
-.bar{height:22px;border:4px solid var(--edge);background:var(--slot);margin-top:8px}.fill{height:100%;background:#4c9c35}
+
+canvas{image-rendering:pixelated;display:block}
+#scene{width:100%;border-radius:3px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:8px}
+#clock{font-size:2.1rem;font-weight:700;letter-spacing:1px}
+#gold{font-size:1.35rem;background:#3d1b08;color:#ffd966;padding:4px 10px;border-radius:6px;border:2px solid #d4a74a}
+#rank{font-size:1rem;background:#fff4d4;padding:4px 8px;border:2px solid var(--edge);border-radius:6px}
+iframe{
+  width:100%;aspect-ratio:16/9;
+  border:4px solid var(--edge);
+  border-radius:6px;
+  box-shadow:0 0 0 4px var(--wood),0 0 0 7px var(--edge),0 6px 14px #0005;
+}
+
+/* RPG Tab Bar */
+nav{display:flex;gap:6px;margin:0 9px 10px}
+nav button{
+  flex:1;
+  background:#d8a96a;
+  font-size:17px;
+  padding:8px 4px;
+}
+nav button[aria-current=true]{
+  background:var(--done);
+  transform:translateY(-2px);
+  box-shadow:inset 0 3px 0 #fff9,0 5px 0 var(--edge);
+}
+[aria-pressed=true]{background:var(--done)}
+
+/* === STUDY / QUEST BOARD — distinct cork & pinned parchment aesthetic === */
+#quests{
+  background:
+    radial-gradient(var(--cork-dot) 1.5px,transparent 1.5px) 0 0/12px 12px,
+    radial-gradient(var(--cork-dot) 1.5px,transparent 1.5px) 6px 6px/12px 12px,
+    linear-gradient(180deg,#9b6633,#7c4d21);
+  border:5px solid var(--edge);
+  border-radius:10px;
+  padding:10px 6px 6px;
+  margin:0 6px 12px;
+  box-shadow:inset 0 0 18px #0006,0 0 0 4px var(--wood-dark),0 0 0 7px var(--edge),0 10px 20px #0006;
+}
+#quests > .box{
+  background:#fff6df;
+  border:3px solid var(--edge);
+  box-shadow:0 5px 0 #0004,inset 0 0 18px #e8c98e66;
+  margin:10px 8px 14px;
+  padding-top:18px;
+}
+/* Red/Brass push-pins on Quest Board cards */
+#quests > .box::before{
+  content:"";
+  position:absolute;
+  top:-9px;left:50%;transform:translateX(-50%);
+  width:18px;height:18px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#ff7b7b,#b82525);
+  border:3px solid var(--edge);
+  box-shadow:0 2px 3px #0006;
+}
+#quests > .box:nth-of-type(2)::before{
+  background:radial-gradient(circle at 35% 35%,#ffe875,#c98a12);
+}
+#quests > .box:nth-of-type(3)::before{
+  background:radial-gradient(circle at 35% 35%,#7be0ff,#266b9e);
+}
+#quests > .box:nth-of-type(4)::before{
+  background:radial-gradient(circle at 35% 35%,#b5f584,#3b7d26);
+}
+#quests > .box:nth-of-type(2){
+  background:repeating-linear-gradient(0deg,#fff7de 0 26px,#f0dfb5 26px 27px);
+}
+#quests h2{
+  display:inline-block;
+  margin:0 0 8px;
+  font-size:1.15rem;
+  border-bottom:3px dashed #8a5a2b;
+  padding-bottom:2px;
+}
+#tabs .small, .cards small{display:block;font-size:.85em;opacity:.85}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.cards button{
+  background:#ffefc4;
+  text-align:left;
+  padding:8px;
+  line-height:1.2;
+}
+.cards button[aria-current=true]{
+  background:#d8f5a2;
+  box-shadow:inset 0 0 0 2px #4c9c35,0 3px 0 var(--edge);
+}
+
+/* MCQ & Big quest buttons — crisp for study ticking */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:8px;margin:8px 0}
+.q{aspect-ratio:1;font-size:1.3rem;padding:0;background:#fff4d2}
+.q[aria-pressed=true]{background:#9fd86b;color:#1e3d12}
+.big{width:100%;margin-bottom:8px;text-align:left;background:#fff4d2;padding:10px 12px}
+.big[aria-pressed=true]{background:#9fd86b;color:#1e3d12}
+.bar{height:24px;border:3px solid var(--edge);border-radius:4px;background:#3d1b08;padding:2px;margin-top:8px}
+.fill{height:100%;border-radius:2px;background:linear-gradient(90deg,#4c9c35,#8ce05a);transition:width .2s ease}
+
+/* === FARM TAB — cozy rustic cabin feel === */
+#farm .box{
+  background:linear-gradient(180deg,#f7dfb0,#e8c68a);
+  border-style:solid;
+}
+#farm h2{
+  background:var(--wood-dark);
+  color:#fff3d0;
+  padding:4px 10px;
+  border-radius:4px;
+  font-size:1.05rem;
+  display:inline-block;
+  margin:10px 0 6px;
+}
+
+/* === SHOP TAB — merchant awning & counter look === */
+#shop .box{
+  padding-top:26px;
+  background:#fff4dc;
+  overflow:hidden;
+}
+#shop .box::before{
+  content:"";
+  position:absolute;top:0;left:0;right:0;height:18px;
+  background:repeating-linear-gradient(90deg,var(--awning) 0 22px,var(--awning-stripe) 22px 44px);
+  border-bottom:4px solid var(--edge);
+}
+#shop .cards button{
+  background:#ffecc2;
+  text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+}
 #shop canvas{width:48px;height:48px;margin:auto}
+
+/* === MUSEUM TAB — velvet display case & brass plaques === */
+#coll .box{
+  background:linear-gradient(180deg,#4a355c,#322240);
+  color:#ffeeb8;
+  border-color:#241430;
+  box-shadow:0 0 0 4px var(--velvet-trim),0 0 0 7px #241430,0 8px 18px #0007;
+}
+#coll h2{
+  color:#ffd966;
+  border-bottom:2px solid var(--velvet-trim);
+  padding-bottom:3px;
+  margin:12px 0 8px;
+  font-size:1.1rem;
+}
+.coll-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:6px}
+.coll-item{
+  background:#281a33;
+  color:#bfa9d1;
+  border:3px solid #6b5280;
+  border-radius:6px;
+  padding:8px 6px;
+  text-align:center;
+  font-size:15px;
+}
+.coll-item.got{
+  background:linear-gradient(180deg,#fff3cc,#e8c66e);
+  color:#3b1a07;
+  border-color:#a67c22;
+  font-weight:700;
+  box-shadow:inset 0 2px 0 #fff9;
+}
+.coll-item.locked{opacity:.6}
+
 h2{margin:8px 0;font-size:1.2rem}
-#win{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:5}
-#win .box{max-width:320px;text-align:center}
+#win,#menu,#setModal{
+  position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:10;padding:12px;
+}
+#win .box{max-width:340px;text-align:center;background:#fff4d2}
+#menu .box{width:min(360px,92vw);background:#fff4d2}
+#setModal .box{width:min(420px,92vw);max-height:85vh;overflow:auto;background:#f5e4c3}
+#opts{display:grid;gap:8px;max-height:62vh;overflow:auto;padding-right:2px}
 [hidden]{display:none!important}
 #scene{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#menu{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:5}
-#menu .box{width:min(340px,90vw)}#opts{display:grid;gap:8px}
-#wrap{position:relative;background:#000}#scene{object-fit:contain;touch-action:manipulation}
-#over{position:absolute;top:6px;left:6px;background:var(--paper);border:3px solid var(--edge);padding:2px 8px}
-#fsf{position:absolute;top:4px;right:4px}
+#wrap{position:relative;background:#1a2b18;border:3px solid var(--edge);border-radius:4px;overflow:hidden}
+#scene{object-fit:contain;touch-action:manipulation}
+#over{
+  position:absolute;top:8px;left:8px;
+  background:#2b1407dd;color:#ffd966;
+  border:3px solid #d4a74a;border-radius:6px;
+  padding:3px 10px;font-size:1.05rem;
+}
+#fsf{position:absolute;top:8px;right:8px;min-height:40px;padding:4px 10px}
+#fld{position:absolute;right:8px;bottom:8px;min-height:40px;padding:4px 10px}
 #wrap:fullscreen #scene{height:100%}#wrap:-webkit-full-screen #scene{height:100%}
-:fullscreen{overflow:auto;background:#2e4a2a}
-@media(min-width:700px){main{grid-template-columns:3fr 2fr}}
-#opts{max-height:65vh;overflow:auto}
-#quests.sheet{position:fixed;left:0;right:0;bottom:0;max-height:65vh;overflow:auto;background:var(--wood);border-top:5px solid var(--edge);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:3}
-#shut{display:none}#quests.sheet #shut{display:block;position:sticky;top:0;width:100%;z-index:2}
-#fld{position:absolute;right:4px;bottom:4px}
-#quests.sheet{display:flex;flex-direction:column;left:50%;right:auto;transform:translateX(-50%);top:3vh;bottom:3vh;max-height:none;width:min(780px,96vw);border:5px solid var(--edge);border-radius:14px;box-shadow:0 0 0 100vmax #0009;padding:8px}
-#quests.sheet>*{flex-shrink:0}#quests.sheet>.box:has(#daily){order:2}
-#quests.sheet #shut{width:auto;align-self:flex-end;padding:4px 18px}
-#quests.sheet .cards{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));font-size:16px}
-#quests.sheet #mcq{grid-template-columns:repeat(8,1fr)}
-#quests.sheet #big{display:grid;grid-template-columns:1fr 1fr;gap:8px}#quests.sheet .big{margin:0}
-body.focusing main>div:last-child>:not(#quests),body.focusing #quests:not(.sheet),body.focusing #gift,body.focusing #stop{display:none!important}
-body.focusing #clock{font-size:3.5rem}#mine{display:none}body.focusing #mine{display:inline-block}
-body.focusing #over{font-size:2rem}
-.coll-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:6px;margin-top:6px}
-.coll-item{background:var(--slot);border:3px solid var(--edge);border-radius:6px;padding:6px;text-align:center;font-size:15px}
-.coll-item.got{background:var(--done)}
-.coll-item.locked{opacity:.55}
+:fullscreen{overflow:auto;background:#263d22}
+
+/* Quest Board overlay sheet during focus / farm click */
+#quests.sheet{
+  display:flex;flex-direction:column;
+  position:fixed;left:50%;right:auto;transform:translateX(-50%);
+  top:3vh;bottom:3vh;max-height:none;
+  width:min(800px,96vw);
+  overflow:auto;
+  margin:0;z-index:8;
+  box-shadow:0 0 0 100vmax #000a,0 0 0 5px var(--wood-dark),0 0 0 8px var(--edge);
+}
+#quests.sheet>*{flex-shrink:0}
+#quests.sheet>.box:has(#daily){order:2}
+#shut{display:none}
+#quests.sheet #shut{display:block;position:sticky;top:0;width:auto;align-self:flex-end;padding:6px 18px;z-index:9}
+#quests.sheet .cards{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));font-size:16px}
+#quests.sheet #mcq{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}
+#quests.sheet #big{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#quests.sheet .big{margin:0}
+
+body.focusing main>div:last-child>:not(#quests),
+body.focusing #quests:not(.sheet),
+body.focusing #gift,
+body.focusing #stop{display:none!important}
+body.focusing #clock{font-size:3.5rem}
+#mine{display:none}
+body.focusing #mine{display:inline-block}
+body.focusing #over{font-size:1.75rem}
 </style></head><body>
 <main>
 <div>
@@ -402,8 +630,8 @@ const ripe=S.plots.filter(e=>e.c&&grown(e)>=100).length,ready=['Chicken','Cow','
 const text=['+'+L[0]*4+' XP',ripe+' crops ripe',ready+' animals ready',S.chest?'✨ Golden chest waiting':'🎁 Gift waiting',...queue].join(' · ');queue=[];say('🌟 Session complete',text);draw()}
 $('gift').onclick=()=>{if(!S.gifts)return;const gold=S.chest>0,n=gold?150:20+10*Math.floor(Math.random()*7);if(gold)S.chest--;past=[];S.gifts--;S.bonus+=n;save();draw();pop(gold?'✨ Golden chest!':'🎁 Gift','You found '+n+'g.')};
 // settings popup
-const setModal=document.createElement('div');setModal.id='setModal';setModal.style.cssText='position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:5';
-const set=document.createElement('div');set.className='box';set.style.cssText='width:min(420px,92vw);max-height:85vh;overflow:auto';
+const setModal=document.createElement('div');setModal.id='setModal';setModal.style.display='none';
+const set=document.createElement('div');set.className='box';
 const setHead=document.createElement('h2');setHead.textContent='⚙️ Settings';set.append(setHead);
 setModal.append(set);document.body.append(setModal);
 const closeSet=()=>{setModal.style.display='none'};
