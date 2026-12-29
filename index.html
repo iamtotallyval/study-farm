@@ -286,24 +286,42 @@ body.focusing #clock{font-size:3.5rem}
 #mine{display:none}
 body.focusing #mine{display:inline-block}
 body.focusing #over{font-size:1.75rem}
+
+/* Filter pills on Quest Board */
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.pills button{min-height:36px;padding:4px 12px;font-size:15px;background:#f3dcb0}
+.pills button[aria-pressed=true]{background:#9fd86b;box-shadow:inset 0 2px 0 #fff8,0 2px 0 var(--edge)}
+/* Collect all button */
+#collectAll{background:#ffd23f;color:#3b1a07;border-color:#53240c}
+#collectAll:disabled{opacity:.45;background:#e6b875}
+/* Tactile canvas bounce */
+@keyframes farmBounce{0%{transform:scale(1)}30%{transform:scale(0.985) translateY(2px)}70%{transform:scale(1.01) translateY(-1px)}100%{transform:scale(1)}}
+.bounce{animation:farmBounce .22s ease}
+
+/* Paper Boss sprite box */
+#bossBox{display:flex;align-items:center;gap:10px;background:#fff0c8;border:3px solid var(--edge);border-radius:6px;padding:6px 10px;margin:6px 0}
+#bossC{width:44px;height:44px;flex-shrink:0}
+#bossMeta{flex:1;line-height:1.25}
+#bossMeta b{display:block;font-size:1rem}
 </style></head><body>
 <main>
 <div>
 <div class="box"><canvas id="scene" width="200" height="170" aria-label="Your pixel farm"></canvas><div class="row"><b id="gold"></b><span id="rank"></span><button id="move"></button></div></div>
 <div class="box"><div class="row"><b id="mode"></b><span id="clock"></span><button id="go"></button><button id="stop">Reset</button><button id="gift"></button></div><div class="row">Focus <select id="fl" style="width:auto"><option>25</option><option>50</option></select> Break <select id="bl" style="width:auto"><option>5</option><option>10</option></select></div><div class="row" id="seasons"></div><div class="row" id="weather"></div></div>
-<iframe title="Study music" src="https://www.youtube.com/embed/iZ-8ctTq0pc" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<iframe id="music" title="Study music" src="https://www.youtube.com/embed/iZ-8ctTq0pc" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<div class="pills" id="mixes" style="justify-content:center;margin-top:8px"></div>
 </div>
 <div>
 <div class="row" style="margin-bottom:12px"><button id="undo">↩️ Undo</button></div><nav id="nav"><button data-t="quests">📜 Study</button><button data-t="farm">🌾 Farm</button><button data-t="shop">💰 Shop</button><button data-t="coll">🏅 Museum</button></nav>
 <section id="quests">
 <div class="box"><h2>📝 Homework</h2><div class="row"><input id="task" maxlength="60" placeholder="Homework name" style="flex:1;width:auto"><select id="hq" aria-label="Number of questions" style="width:auto"></select><input type="date" id="due" aria-label="Due date" style="width:auto"><button id="addT">Add</button></div><div id="hw"></div></div>
 <div class="box"><h2>📅 Today’s quests</h2><div id="daily"></div></div>
-<div class="box"><div class="cards" id="tabs"></div><div class="row"><button id="addC">+ Chem</button><button id="addP">+ Phy</button><button id="del">Remove quest</button></div></div>
-<div class="box"><input id="name" aria-label="Quest name"><div class="row">MCQs <select id="m"></select> Total <select id="t"></select></div><div class="bar"><div class="fill" id="fill"></div></div><div id="count"></div><h2>Multiple choice</h2><div class="grid" id="mcq"></div><h2>Big quests</h2><div id="big"></div></div>
+<div class="box"><div class="pills" id="filters"></div><div class="cards" id="tabs"></div><div class="row"><button id="addC">+ Chem</button><button id="addP">+ Phy</button><button id="addM">+ Math</button></div></div>
+<div class="box"><input id="name" aria-label="Quest name"><div class="row">MCQs <select id="m"></select> Total <select id="t"></select></div><div id="bossBox"><canvas id="bossC" width="10" height="10"></canvas><div id="bossMeta"><b id="bossName">Slime</b><small id="bossHp">HP 100%</small></div></div><div class="bar"><div class="fill" id="fill"></div></div><div id="count"></div><h2>Multiple choice</h2><div class="grid" id="mcq"></div><h2>Big quests</h2><div id="big"></div><div class="row" style="margin-top:12px"><button id="del">Remove quest</button></div></div>
 </section>
 <section id="farm" hidden><div class="box"><h2>Your farmer</h2><input id="me" maxlength="12" aria-label="Farmer name"><h2>Your pets</h2><div id="pets"></div><h2>Backup</h2><div class="row"><button id="save">Save backup</button><button id="load">Restore</button><input type="file" id="file" accept=".json,application/json" hidden></div><p id="note"></p><h2>Your fields</h2><div id="fields"></div></div></section>
 <section id="shop" hidden><div class="box"><h2>General store</h2><div class="cards" id="goods"></div></div></section>
-<section id="coll" hidden><div class="box"><h2>🐟 Fish collection</h2><div class="coll-grid" id="collFish"></div><h2>🥕 Harvested crops</h2><div class="coll-grid" id="collCrops"></div><h2>🏠 Decor unlocked</h2><div class="coll-grid" id="collDeco"></div></div></section>
+<section id="coll" hidden><div class="box"><h2>🐟 Fish collection</h2><div class="coll-grid" id="collFish"></div><h2>🥕 Harvested crops</h2><div class="coll-grid" id="collCrops"></div><h2>🏠 Decor unlocked</h2><div class="coll-grid" id="collDeco"></div><h2>💎 Relics & Fossils</h2><div class="coll-grid" id="collRelics"></div></div></section>
 </div>
 </main>
 <div id="menu"><div class="box"><h2 id="mtitle"></h2><div id="opts"></div></div></div>
@@ -609,7 +627,7 @@ const wrap=document.createElement('div');wrap.id='wrap';G.before(wrap);wrap.appe
 const full1=el=>{const d=document,on=d.fullscreenElement||d.webkitFullscreenElement;if(on)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el)};
 btn(wrap,'⛶',()=>full1(wrap)).id='fsf';
 const bar=G.closest('.box').querySelector('.row');btn(bar,'⛶ Full site',()=>full1(document.documentElement));
-btn($('addC').parentNode,'+ Math',()=>add('📐','Math',0));
+$('addM').onclick=()=>add('📐','Math',0);
 btn($('quests'),'✕ Close',()=>$('quests').classList.remove('sheet')).id='shut';$('quests').prepend($('shut'));
 btn(wrap,'Field 1 ▶',()=>{if(!S.wide)return menu('Second field',[['Unlock · 1000g',()=>{mark();S.spent+=1000;S.wide=1;save();draw();shut()},gold()<1000]]);S.field=1-S.field;save();$('fld').textContent='Field '+(S.field+1)+' ▶'}).id='fld';
 $('fld').textContent='Field '+(S.field+1)+' ▶';
@@ -620,7 +638,7 @@ const b=btn(row,(k.done.length===k.t?'✅ ':'📝 ')+k.n+' · '+k.done.length+'/
 btn(row,'✕',()=>{mark();S.hw.splice(i,1);save();draw()});$('hw').append(row);
 if(S.open!==k.id)return;const bar=document.createElement('div'),fill=document.createElement('div'),grid=document.createElement('div');bar.className='bar';fill.className='fill';fill.style.width=k.done.length/k.t*100+'%';bar.append(fill);grid.className='grid';
 for(let n=1;n<=k.t;n++){const on=k.done.includes(n),q=btn(grid,on?'✔':n,()=>{mark();S.last='h';const d=today(),key=k.id+':'+n;
-if(on){k.done=k.done.filter(x=>x!==n);d.m=d.m.filter(x=>x!==key)}else{k.done.push(n);if(!d.m.includes(key))d.m.push(key);if(!k.paid.includes(n)){k.paid.push(n);S.bonus+=5;S.xpx=(S.xpx||0)+2}reward()}save();draw()});q.className='q';q.setAttribute('aria-pressed',on);q.setAttribute('aria-label','Question '+n)}
+if(on){k.done=k.done.filter(x=>x!==n);d.m=d.m.filter(x=>x!==key)}else{k.done.push(n);if(!d.m.includes(key))d.m.push(key);if(!k.paid.includes(n)){k.paid.push(n);S.bonus+=1;S.xpx=(S.xpx||0)+2}reward()}save();draw()});q.className='q';q.setAttribute('aria-pressed',on);q.setAttribute('aria-label','Question '+n)}
 $('hw').append(bar,grid)})}
 $('addT').onclick=()=>{const n=$('task').value.trim();if(!n)return;mark();const id='h'+Date.now();S.hw.push({id,n,due:$('due').value,t:+$('hq').value||1,done:[],paid:[]});S.open=id;S.last='h';$('task').value='';save();draw()};
 let queue=[],collecting=false;const say=pop;pop=function(t,x){if(focusing()||collecting)queue.push(x);else say(t,x)};
@@ -649,6 +667,366 @@ const l=level();$('rank').textContent='Lv '+l+' '+TITLE[Math.floor(l/5)]+' · '+
 btn(bar,'🏆 Milestones',milestones);
 const lock=()=>{if(!focusing())levelUp();document.body.classList.toggle('focusing',!!focusing());$('fld').hidden=inside;const f=focusing();$('nav').children[2].disabled=f;if(f&&!$('shop').hidden)show('quests')};setInterval(lock,500);
 draw();
+
+// --- Tactile feedback: floating text, burst particles, micro-bounce ---
+const floats=[];
+function addFloat(text,x,y,col='#ffd966'){floats.push({t:text,x,y,col,life:1.0})}
+function bounceScene(){
+  const w=$('wrap');if(!w)return;
+  w.classList.remove('bounce');void w.offsetWidth;w.classList.add('bounce');
+}
+const origScene=scene;
+scene=function(){
+  origScene();
+  if(floats.length){
+    X.save();X.setTransform(1,0,0,1,0,70);
+    X.font='bold 14px "Pixelify Sans",monospace';X.textAlign='center';
+    for(let i=floats.length-1;i>=0;i--){
+      const f=floats[i];f.y-=0.7;f.life-=0.022;
+      if(f.life<=0){floats.splice(i,1);continue}
+      X.globalAlpha=Math.max(0,Math.min(1,f.life*1.4));
+      X.fillStyle='#000c';X.fillText(f.t,f.x+1,f.y+1);
+      X.fillStyle=f.col;X.fillText(f.t,f.x,f.y);
+    }
+    X.restore();
+  }
+};
+
+// --- Simple randomized break perk ---
+let breakPerk=null;
+const BREAK_PERKS=[
+  {n:'Extra fish bites at the pond!',id:'fish'},
+  {n:'Cozy firefly glow on the farm!',id:'glow'},
+  {n:'Lucky break bonus: +25g!',id:'gold'}
+];
+const _origTick=tick;
+tick=function(){
+  const wasRest=T.rest;
+  _origTick();
+  if(!wasRest&&T.rest){
+    breakPerk=BREAK_PERKS[Math.floor(Math.random()*BREAK_PERKS.length)];
+    if(breakPerk.id==='gold'){S.bonus+=25;save();addFloat('+25g Break! 🎁',240,160,'#ffd23f');bounceScene()}
+    else addFloat('Break: '+breakPerk.n,240,120,'#aef5ff');
+  }
+  if(wasRest&&!T.rest)breakPerk=null;
+};
+
+// --- Override plot() for tactile harvest & watering ripple ---
+plot=function(k){
+  const e=S.plots[k];if(!e)return;
+  const day=new Date().toDateString();
+  const [px,py]=plotAt((S.p.length+k)%21);
+  if(!e.c)return menu('Plant a seed',Object.entries(CROPS).map(([n,[,cost,sell,need]])=>[n+' '+cost+'g → '+sell+'g · '+need+' ticks',()=>{mark();S.spent+=cost;S.plots[k]={c:n,at:S.grow??S.ticks};save();draw();bounceScene();addFloat('🌱 '+n,px+17,py,'#9fd86b');shut()},gold()<cost]));
+  if(grown(e)<100)return menu(e.c+' '+grown(e)+'%',[[e.w===day?'Watered today':'💧 Water',()=>{e.w=day;e.at-=2;save();draw();bounceScene();addFloat('💧 Watered!',px+17,py,'#7fd8ff');shut()},e.w===day]]);
+  const lucky=Math.random()<(e.w?.2:.08),g=CROPS[e.c][2]*(lucky?3:1);
+  mark();S.got[(lucky?'Golden ':'')+e.c]=1;S.plots[k]={};S.xpx=(S.xpx||0)+10;
+  gain(g);bounceScene();sparks=6;
+  addFloat((lucky?'🌟 ':'+')+g+'g',px+17,py,'#ffd23f');
+  addFloat('+10 XP',px+17,py-16,'#aef5ff');
+};
+
+// --- Direct animal tapping (petting + collecting) ---
+const PEN_P={'Chicken':['Egg',20],'Cow':['Milk',50],'Sheep':['Wool',40]};
+const origGClick=G.onclick;
+G.onclick=function(e){
+  if(pressed){pressed=false;return}
+  const r=G.getBoundingClientRect(),s=Math.min(r.width/480,r.height/470),
+    x=(e.clientX-r.left-(r.width-480*s)/2)/s,
+    y=(e.clientY-r.top-(r.height-470*s)/2)/s-70;
+  if(!inside&&!focusing()){
+    // Direct tap on Cat or Dog
+    for(const n of ['Cat','Dog']){
+      if(S.own.includes(n)&&pets[n]){
+        const [ax,ay]=pets[n];
+        if(Math.abs(x-(ax+12))<22&&Math.abs(y-(ay+12))<22){
+          addFloat('♥',ax+14,ay-4,'#ff6b8b');bounceScene();return;
+        }
+      }
+    }
+    // Direct tap on Chicken, Cow, Sheep in pen
+    const ownedPen=['Chicken','Cow','Sheep'].filter(n=>S.own.includes(n));
+    for(let i=0;i<ownedPen.length;i++){
+      const n=ownedPen[i],ax=342+i*38,ay=72;
+      if(Math.abs(x-(ax+14))<20&&Math.abs(y-(ay+14))<20){
+        const ready=(S.grow??S.ticks)-(S.made[n]||0)>=10;
+        if(ready){
+          S.made[n]=S.grow??S.ticks;const val=PEN_P[n][1];gain(val);
+          addFloat('+'+val+'g '+PEN_P[n][0],ax+14,ay-8,'#ffd23f');bounceScene();sparks=4;
+        }else{
+          addFloat('♥',ax+14,ay-6,'#ff6b8b');bounceScene();
+        }
+        return;
+      }
+    }
+  }
+  origGClick.call(this,e);
+};
+
+// --- Collect All button ---
+const collectBtn=btn(bar,'🧺 Collect All',()=>{
+  let g=0,xpAdd=0,crops=0,animals=0;
+  S.plots.forEach((e,k)=>{
+    if(e.c&&grown(e)>=100){
+      const lucky=Math.random()<(e.w?.2:.08),val=CROPS[e.c][2]*(lucky?3:1);
+      S.got[(lucky?'Golden ':'')+e.c]=1;S.plots[k]={};g+=val;xpAdd+=10;crops++;
+    }
+  });
+  for(const n in PEN_P){
+    if(S.own.includes(n)&&(S.grow??S.ticks)-(S.made[n]||0)>=10){
+      S.made[n]=S.grow??S.ticks;g+=PEN_P[n][1];animals++;
+    }
+  }
+  if(g){
+    mark();S.xpx=(S.xpx||0)+xpAdd;gain(g);bounceScene();sparks=8;
+    addFloat('+'+g+'g! ('+crops+' crops, '+animals+' pen)',240,150,'#ffd23f');
+  }
+});
+collectBtn.id='collectAll';
+
+// --- Quest Board filter pills (All / Chem / Phy / Math) ---
+let paperFilter='all';
+function renderFilters(){
+  const f=$('filters');if(!f)return;f.textContent='';
+  [['all','All'],['⚗️','Chem'],['🧲','Phy'],['📐','Math']].forEach(([k,label])=>{
+    const b=btn(f,label,()=>{paperFilter=k;renderFilters();applyFilter()});
+    b.setAttribute('aria-pressed',paperFilter===k);
+  });
+}
+function applyFilter(){
+  const btns=[...$('tabs').children];
+  btns.forEach((b,i)=>{
+    const q=S.p[i];if(!q)return;
+    b.hidden=(paperFilter!=='all'&&q.k!==paperFilter);
+  });
+}
+
+// --- Museum / Trophy Room clickable plaques ---
+const LORE={
+  'Carp':'A trusty pond regular. Caught while taking a study breather.',
+  'Sardine':'Small, shiny, and travels in schools—just like your flashcard stack.',
+  'Salmon':'Strong swimmer. Always pushes upstream toward exam day.',
+  'Catfish':'Likes the quiet bottom of the pond after a long focus block.',
+  'Pufferfish':'Puffs up when startled. Handle with care!',
+  'Koi':'A calm, colorful jewel of the farm pond.',
+  'Golden fish':'Ultra-rare legend of the study pond. Huge payday!',
+  'Carrot':'Crunchy orange classic grown through pure focus.',
+  'Strawberry':'Sweet reward for steady study sessions.',
+  'Corn':'Tall golden stalks waving in the breeze.',
+  'Tomato':'Juicy and bright red when harvested at 100%.',
+  'Pumpkin':'A heavy, cozy harvest favorite.',
+  'Potato':'Simple, hearty, and dependable.',
+  'Blueberry':'Tiny bursts of focus-fueled flavor.',
+  'Watermelon':'Big summer prize for long study blocks.',
+  'Sunflower':'Always turns toward the bright side.',
+  'Eggplant':'Deep purple farm gem.',
+  'Cauliflower':'Crisp white prize of the valley.'
+};
+const _origRenderColl=renderCollection;
+renderCollection=function(){
+  _origRenderColl();
+  const bind=(id,prefix)=>{
+    [...$(id).children].forEach(el=>{
+      if(el.classList.contains('got')){
+        el.style.cursor='pointer';
+        el.onclick=()=>{
+          const name=el.textContent.replace(/^[^\s]+\s/,'').replace(' (Gold)','');
+          menu('🏅 '+name,[[LORE[name]||('A proud '+prefix+' unlocked on your study farm!'),shut,true]]);
+        };
+      }
+    });
+  };
+  bind('collFish','catch');bind('collCrops','harvest');bind('collDeco','decoration');
+};
+
+// Hook into draw() to update filter pills and Collect All state
+const _prevDraw=draw;
+draw=function(){
+  _prevDraw();
+  renderFilters();applyFilter();
+  const ripeC=S.plots.some(e=>e.c&&grown(e)>=100);
+  const readyA=['Chicken','Cow','Sheep'].some(n=>S.own.includes(n)&&(S.grow??S.ticks)-(S.made[n]||0)>=10);
+  collectBtn.disabled=!(ripeC||readyA);
+};
+draw();
+
+
+// --- RPG Upgrades: Loot Drops, Paper Boss, Focus Campfire/Coffee, Traveling Cart, Level-Up Fanfare ---
+
+// 1. Loot Drops (Rare Relics / Fossils) -> straight to Museum
+const RELICS = [
+  ['Amethyst Shard', 'A glowing purple crystal found during deep focus.'],
+  ['Amber Fossil', 'Ancient tree resin from the prehistoric valley.'],
+  ['Moonstone', 'Smooth pale gem that hums softly at dusk.'],
+  ['Golden Gear', 'A mysterious relic from an old farm clock.'],
+  ['Starfish Charm', 'Washed up near the pond after a lucky session.'],
+  ['Ruby Pebble', 'Tiny crimson gem sparkling in the soil.']
+];
+function dropLoot(chance=0.35){
+  if(Math.random()>chance)return null;
+  const pick=RELICS[Math.floor(Math.random()*RELICS.length)];
+  S.got=S.got||{};
+  const isNew=!S.got['r:'+pick[0]];
+  S.got['r:'+pick[0]]=1;
+  save();
+  return isNew?'💎 New relic: '+pick[0]:'💎 '+pick[0]+' (+20g dupe!)';
+}
+const _preSessDone=sessionDone;
+sessionDone=function(){
+  const loot=dropLoot(0.4);
+  if(loot){
+    if(loot.includes('dupe'))S.bonus+=20;
+    queue.push(loot);
+  }
+  _preSessDone();
+};
+
+// Render Relics in Museum
+const _preRenderColl2=renderCollection;
+renderCollection=function(){
+  _preRenderColl2();
+  const box=$('collRelics');if(!box)return;box.textContent='';
+  RELICS.forEach(([name,desc])=>{
+    const got=!!(S.got&&S.got['r:'+name]);
+    const d=document.createElement('div');
+    d.className='coll-item '+(got?'got':'locked');
+    d.textContent=(got?'💎 ':'🔒 ')+name;
+    if(got){
+      d.style.cursor='pointer';
+      d.onclick=()=>menu('💎 '+name,[[desc,shut,true]]);
+    }
+    box.append(d);
+  });
+};
+
+// 2. Paper Boss Pixel Sprites
+const BOSS_ART = [
+  ['..gggggg..','.gllllllg.','glkllllklg','gllllllllg','glwllllwlg','.gllllllg.','..gggggg..','...g..g...'], // Slime
+  ['..ssssss..','.syyyyyys.','syksssskys','ssssssssss','ssrrrrrrss','.ssssssss.','..ss..ss..','..ss..ss..'], // Golem
+  ['..pppppp..','.pwwwwwwp.','pwkppppkwp','pppppppppp','.pppppppp.','..p.pp.p..','..p....p..','..........']  // Ghost
+];
+function drawBossSprite(p){
+  const c=$('bossC');if(!c)return;
+  const g=c.getContext('2d');g.clearRect(0,0,10,10);
+  const hp=100-points(p);
+  const bIdx=p.k==='⚗️'?0:p.k==='🧲'?1:2;
+  const names=['Acid Slime','Volt Golem','Number Spirit'];
+  const artRows=BOSS_ART[bIdx];
+  $('bossName').textContent=hp<=0?'Defeated! '+names[bIdx]:names[bIdx]+' (Boss)';
+  $('bossHp').textContent=hp<=0?'🏆 0% HP':'HP '+hp+'%';
+  if(hp<=0){
+    g.fillStyle='#ffd23f';g.fillRect(3,2,4,4);g.fillRect(4,6,2,2);g.fillRect(2,8,6,1);
+    return;
+  }
+  const scale=hp>50?1:0.85;
+  artRows.forEach((row,j)=>[...row].forEach((ch,i)=>{
+    if(C[ch]){g.fillStyle=C[ch];g.fillRect(1+Math.round(i*scale),1+Math.round(j*scale),1,1)}
+  }));
+}
+
+// 3. Focus Atmosphere: Morning Coffee / Sunbeam vs Evening Campfire & Lanterns
+const _preScene2=scene;
+scene=function(){
+  _preScene2();
+  const h=new Date().getHours();
+  const isNight=h<6||h>=18;
+  // Morning/Day vs Evening atmosphere during Focus
+  if(focusing()){
+    X.save();X.setTransform(1,0,0,1,0,70);
+    if(isNight){
+      // Cozy evening dimming + crackling campfire near farmer
+      R('#15102833',0,-70,480,470);
+      const fx=282,fy=284,flick=S.still?0:Math.floor(clock/140)%3;
+      E('#ff9d2b44',fx-18,fy-14,48,38);
+      R('#6b3f1f',fx-4,fy+8,18,5);
+      R('#e98a2b',fx+flick,fy,8,10);
+      R('#ffd23f',fx+2,fy+2-flick,4,7);
+    }else{
+      // Crisp warm morning sunbeam + steaming coffee mug beside farmer
+      E('#fff5b822',160,-70,220,340);
+      const mx=280,my=284;
+      R('#53240c',mx,my,10,9);R('#fff8ea',mx+1,my+1,8,7);R('#8a5328',mx+2,my+2,6,2);
+      const puff=S.still?0:Math.floor(clock/300)%3;
+      R('#fff9',mx+3,my-4-puff,2,3);
+    }
+    X.restore();
+  }
+  // Traveling Cart during Break (only when breakPerk.id === 'cart')
+  if(T.rest&&breakPerk&&breakPerk.id==='cart'){
+    X.save();X.setTransform(1,0,0,1,0,70);
+    const cx=120,cy=226;
+    R('#53240c',cx,cy,54,30);R('#8a5328',cx+2,cy+2,50,26);
+    R('#c84b31',cx-4,cy-8,62,10);R('#fff3dc',cx+6,cy-8,10,10);R('#fff3dc',cx+28,cy-8,10,10);
+    E('#3b1a07',cx+4,cy+24,14,14);E('#3b1a07',cx+36,cy+24,14,14);
+    word('🛒 Cart!',cx+27,cy-12);
+    X.restore();
+  }
+};
+
+// 4. Add Traveling Cart into the randomized Break Perks pool
+BREAK_PERKS.push({n:'Traveling Cart arrived on the path!',id:'cart'});
+const _preGClick2=G.onclick;
+G.onclick=function(e){
+  if(T.rest&&breakPerk&&breakPerk.id==='cart'&&!inside&&!focusing()){
+    const r=G.getBoundingClientRect(),s=Math.min(r.width/480,r.height/470),
+      x=(e.clientX-r.left-(r.width-480*s)/2)/s,
+      y=(e.clientY-r.top-(r.height-470*s)/2)/s-70;
+    if(x>=114&&x<=182&&y>=214&&y<=268){
+      const specials=[
+        ['Discounted Pumpkin Seed (35g → 200g!)',()=>{if(gold()<35)return;const idx=S.plots.findIndex(p=>!p.c);if(idx<0)return menu('No empty plot',[['Buy a plot in the Shop first',shut,true]]);mark();S.spent+=35;S.plots[idx]={c:'Pumpkin',at:S.grow??S.ticks};save();draw();bounceScene();addFloat('🌱 Pumpkin!',147,210,'#9fd86b');shut()},gold()<35],
+        ['Rare Relic Mystery Box (40g)',()=>{if(gold()<40)return;mark();S.spent+=40;const d=dropLoot(1.0);if(d&&d.includes('dupe'))S.bonus+=20;save();draw();bounceScene();addFloat(d||'💎 Relic!',147,210,'#ffd23f');shut()},gold()<40]
+      ];
+      return menu('🛒 Traveling Cart (Break Special)',specials);
+    }
+  }
+  _preGClick2.call(this,e);
+};
+
+// 5. Level-Up Fanfare (visual sparkle burst + bounce)
+const _preLevelUp=levelUp;
+levelUp=function(){
+  const before=S.lv||1;
+  _preLevelUp();
+  if((S.lv||1)>before){
+    sparks=18;bounceScene();
+    addFloat('⭐ LEVEL UP! Lv '+S.lv,240,120,'#ffd23f');
+  }
+};
+
+// Update boss sprite inside draw()
+const _preDraw2=draw;
+draw=function(){
+  _preDraw2();
+  if(S.p&&S.p[S.cur])drawBossSprite(S.p[S.cur]);
+};
+draw();
+
+
+// --- Music Mix Switcher ---
+const MIXES = [
+  ['Mix 1', 'iZ-8ctTq0pc'],
+  ['Mix 2', 'TC75lqQtTTc'],
+  ['Mix 3', 'g9RWBf9Vn3s']
+];
+let curMix = Number(load('mix') || 0);
+if (curMix < 0 || curMix >= MIXES.length) curMix = 0;
+function setMix(i) {
+  curMix = i;
+  put('mix', i);
+  const f = $('music');
+  if (f) f.src = 'https://www.youtube.com/embed/' + MIXES[i][1];
+  renderMixes();
+}
+function renderMixes() {
+  const box = $('mixes');
+  if (!box) return;
+  box.textContent = '';
+  MIXES.forEach(([label], i) => {
+    const b = btn(box, '🎵 ' + label, () => setMix(i));
+    b.setAttribute('aria-pressed', i === curMix);
+  });
+}
+setMix(curMix);
+
 if(!S.seen){S.seen=1;save();menu('Welcome, farmer!',[['Tap places to walk there',shut],['Hold your farmer for outfits',shut],['Focus to grow crops and animals',shut]])}
 </script>
 </body></html>
