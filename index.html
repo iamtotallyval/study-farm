@@ -1831,7 +1831,7 @@ if (typeof set !== 'undefined' && typeof closeRow !== 'undefined') {
 // of all house/barn/rug/bed/tank overlays, and repositions overlapping labels cleanly.
 const _preSceneLayerFix = scene;
 scene = function() {
-  _preSceneLayerFix();
+  try { _preSceneLayerFix(); } catch (e) { console.error('scene err', e); }
   X.save();
   X.setTransform(2, 0, 0, 2, 0, 140);
 
