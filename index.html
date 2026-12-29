@@ -12,7 +12,7 @@ main{max-width:1150px;margin:auto;padding:12px;display:grid;gap:12px;align-items
 @media(min-width:700px){main{grid-template-columns:1fr 1fr}}
 .box{background:var(--paper);border:4px solid var(--edge);box-shadow:0 0 0 4px var(--wood),0 0 0 7px var(--edge);padding:10px;margin:7px 7px 14px}
 button,input,select{font:inherit;color:var(--ink);background:var(--slot);border:3px solid var(--edge);min-height:44px;touch-action:manipulation}
-button{cursor:pointer;box-shadow:inset -3px -3px 0 #0003,inset 3px 3px 0 #fff6}
+button{cursor:pointer;box-shadow:inset -3px -3px 0 #0003,inset 3px 3px 0 #fff6;border-radius:6px}
 button:disabled{opacity:.55}button:focus-visible{outline:3px solid #fff}
 canvas{image-rendering:pixelated;display:block}
 #scene{width:100%}
@@ -29,11 +29,11 @@ input{width:100%}
 .bar{height:22px;border:4px solid var(--edge);background:var(--slot);margin-top:8px}.fill{height:100%;background:#4c9c35}
 #shop canvas{width:48px;height:48px;margin:auto}
 h2{margin:8px 0;font-size:1.2rem}
-#win{position:fixed;inset:0;background:#0008;display:none;place-items:center}
+#win{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:5}
 #win .box{max-width:320px;text-align:center}
 [hidden]{display:none!important}
 #scene{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#menu{position:fixed;inset:0;background:#0008;display:none;place-items:center}
+#menu{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:5}
 #menu .box{width:min(340px,90vw)}#opts{display:grid;gap:8px}
 #wrap{position:relative;background:#000}#scene{object-fit:contain;touch-action:manipulation}
 #over{position:absolute;top:6px;left:6px;background:var(--paper);border:3px solid var(--edge);padding:2px 8px}
@@ -45,7 +45,6 @@ h2{margin:8px 0;font-size:1.2rem}
 #quests.sheet{position:fixed;left:0;right:0;bottom:0;max-height:65vh;overflow:auto;background:var(--wood);border-top:5px solid var(--edge);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:3}
 #shut{display:none}#quests.sheet #shut{display:block;position:sticky;top:0;width:100%;z-index:2}
 #fld{position:absolute;right:4px;bottom:4px}
-button{border-radius:6px}
 #quests.sheet{display:flex;flex-direction:column;left:50%;right:auto;transform:translateX(-50%);top:3vh;bottom:3vh;max-height:none;width:min(780px,96vw);border:5px solid var(--edge);border-radius:14px;box-shadow:0 0 0 100vmax #0009;padding:8px}
 #quests.sheet>*{flex-shrink:0}#quests.sheet>.box:has(#daily){order:2}
 #quests.sheet #shut{width:auto;align-self:flex-end;padding:4px 18px}
@@ -55,6 +54,10 @@ button{border-radius:6px}
 body.focusing main>div:last-child>:not(#quests),body.focusing #quests:not(.sheet),body.focusing #gift,body.focusing #stop{display:none!important}
 body.focusing #clock{font-size:3.5rem}#mine{display:none}body.focusing #mine{display:inline-block}
 body.focusing #over{font-size:2rem}
+.coll-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:6px;margin-top:6px}
+.coll-item{background:var(--slot);border:3px solid var(--edge);border-radius:6px;padding:6px;text-align:center;font-size:15px}
+.coll-item.got{background:var(--done)}
+.coll-item.locked{opacity:.55}
 </style></head><body>
 <main>
 <div>
@@ -63,7 +66,7 @@ body.focusing #over{font-size:2rem}
 <iframe title="Study music" src="https://www.youtube.com/embed/iZ-8ctTq0pc" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
 <div>
-<div class="row" style="margin-bottom:12px"><button id="undo">↩️ Undo</button></div><nav id="nav"><button data-t="quests">📜 Study</button><button data-t="farm">🌾 Farm</button><button data-t="shop">💰 Shop</button></nav>
+<div class="row" style="margin-bottom:12px"><button id="undo">↩️ Undo</button></div><nav id="nav"><button data-t="quests">📜 Study</button><button data-t="farm">🌾 Farm</button><button data-t="shop">💰 Shop</button><button data-t="coll">🏅 Museum</button></nav>
 <section id="quests">
 <div class="box"><h2>📝 Homework</h2><div class="row"><input id="task" maxlength="60" placeholder="Homework name" style="flex:1;width:auto"><select id="hq" aria-label="Number of questions" style="width:auto"></select><input type="date" id="due" aria-label="Due date" style="width:auto"><button id="addT">Add</button></div><div id="hw"></div></div>
 <div class="box"><h2>📅 Today’s quests</h2><div id="daily"></div></div>
@@ -72,6 +75,7 @@ body.focusing #over{font-size:2rem}
 </section>
 <section id="farm" hidden><div class="box"><h2>Your farmer</h2><input id="me" maxlength="12" aria-label="Farmer name"><h2>Your pets</h2><div id="pets"></div><h2>Backup</h2><div class="row"><button id="save">Save backup</button><button id="load">Restore</button><input type="file" id="file" accept=".json,application/json" hidden></div><p id="note"></p><h2>Your fields</h2><div id="fields"></div></div></section>
 <section id="shop" hidden><div class="box"><h2>General store</h2><div class="cards" id="goods"></div></div></section>
+<section id="coll" hidden><div class="box"><h2>🐟 Fish collection</h2><div class="coll-grid" id="collFish"></div><h2>🥕 Harvested crops</h2><div class="coll-grid" id="collCrops"></div><h2>🏠 Decor unlocked</h2><div class="coll-grid" id="collDeco"></div></div></section>
 </div>
 </main>
 <div id="menu"><div class="box"><h2 id="mtitle"></h2><div id="opts"></div></div></div>
@@ -186,7 +190,18 @@ b.className=mc?'q':'big';b.setAttribute('aria-pressed',on);b.setAttribute('aria-
 items.forEach(([n,cost])=>{const own=S.own.includes(n),b=btn($('goods'),n+(own?' ✔':' '+cost+'g'),()=>{mark();S.own.push(n);save();draw();sparks=5});
 const c=document.createElement('canvas');c.width=c.height=10;sprite(c.getContext('2d'),n,0,1);b.prepend(c);b.disabled=own||gold()<cost});
 const room=S.p.length+S.plots.length<(S.wide?42:21),pb=btn($('goods'),room?'🟫 New plot 150g':'Field is full',()=>{mark();S.spent+=150;S.plots.push({});save();draw();sparks=5});pb.disabled=!room||gold()<150;
+renderCollection();
 scene()}
+function renderCollection(){
+  if(typeof SPOT==='undefined'||!S.got)return;
+  const FISH=['Carp','Sardine','Salmon','Catfish','Pufferfish','Koi','Golden fish'];
+  $('collFish').textContent='';
+  FISH.forEach(f=>{const got=!!S.got['f:'+f],d=document.createElement('div');d.className='coll-item '+(got?'got':'locked');d.textContent=(got?'🐟 ':'🔒 ')+f;$('collFish').append(d)});
+  $('collCrops').textContent='';
+  Object.keys(CROPS).forEach(c=>{const g=!!S.got[c],gg=!!S.got['Golden '+c],d=document.createElement('div');d.className='coll-item '+(g||gg?'got':'locked');d.textContent=(gg?'🌟 ':g?'🌾 ':'🔒 ')+c+(gg?' (Gold)':'');$('collCrops').append(d)});
+  $('collDeco').textContent='';
+  for(const k in SPOT){const[,,n,cols]=SPOT[k];cols.forEach((_,i)=>{const got=!!S.got['d:'+k+(i+1)],d=document.createElement('div');d.className='coll-item '+(got?'got':'locked');d.textContent=(got?'✨ ':'🔒 ')+n+' #'+(i+1);$('collDeco').append(d)})}
+}
 for(let n=0;n<=30;n++)$('m').add(new Option(n));for(let n=1;n<=30;n++)$('t').add(new Option(n));
 $('name').onchange=e=>{S.p[S.cur].name=e.target.value;save();draw()};
 ['m','t'].forEach(k=>$(k).onchange=e=>{const p=S.p[S.cur];p[k]=+e.target.value;p.done=p.done.filter(n=>n<=p.t);save();draw()});
