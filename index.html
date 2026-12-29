@@ -96,7 +96,7 @@ S.plots=S.plots||[];S.spent=S.spent||0;S.ticks=S.ticks||0;S.look=S.look||{H:0,h:
 const SHADES={H:['Hat',['#ffd23f','#d8432f','#3f8f35','#5bb8e8','#f48fb1']],h:['Hair',['#5a3218','#222222','#e8b04a','#c4502a','#a56fd0']],S:['Shirt',['#d8432f','#5bb8e8','#f48fb1','#74c24a','#fff8ea']],P:['Trousers',['#2f5fa8','#53240c','#444444','#8e5bb5','#3f8f35']]};
 const dress=()=>{for(const k in SHADES)C[k]=SHADES[k][1][S.look[k]||0]};
 const grown=e=>Math.max(0,Math.min(100,Math.floor(((S.grow??S.ticks)-e.at)/CROPS[e.c][3]*100)));
-const shut=()=>$('menu').style.display='none';
+const shut=()=>$('menu').style.display='none';$('menu').onclick=e=>{if(e.target===$('menu'))shut()};
 function menu(title,list){$('mtitle').textContent=title;$('opts').textContent='';list.forEach(([t,fn,off])=>{btn($('opts'),t,fn).disabled=!!off});btn($('opts'),'Close',shut);$('menu').style.display='grid'}
 function wardrobe(){menu('👒 Wardrobe',Object.keys(SHADES).map(k=>[SHADES[k][0]+': change ('+((S.look[k]||0)+1)+'/5)',()=>{mark();S.look[k]=((S.look[k]||0)+1)%5;save();draw();wardrobe()}]))}
 function plot(k){const e=S.plots[k];if(!e)return;
@@ -401,12 +401,19 @@ function sessionDone(){levelUp();collecting=false;
 const ripe=S.plots.filter(e=>e.c&&grown(e)>=100).length,ready=['Chicken','Cow','Sheep'].filter(n=>S.own.includes(n)&&(S.grow??0)-(S.made[n]||0)>=10).length;
 const text=['+'+L[0]*4+' XP',ripe+' crops ripe',ready+' animals ready',S.chest?'✨ Golden chest waiting':'🎁 Gift waiting',...queue].join(' · ');queue=[];say('🌟 Session complete',text);draw()}
 $('gift').onclick=()=>{if(!S.gifts)return;const gold=S.chest>0,n=gold?150:20+10*Math.floor(Math.random()*7);if(gold)S.chest--;past=[];S.gifts--;S.bonus+=n;save();draw();pop(gold?'✨ Golden chest!':'🎁 Gift','You found '+n+'g.')};
-// settings
-const set=document.createElement('div');set.className='box';set.hidden=true;$('go').closest('.box').after(set);
-btn(bar,'⚙️ Settings',()=>{set.hidden=!set.hidden;if(!set.hidden)set.scrollIntoView({behavior:'smooth'})});
+// settings popup
+const setModal=document.createElement('div');setModal.id='setModal';setModal.style.cssText='position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:5';
+const set=document.createElement('div');set.className='box';set.style.cssText='width:min(420px,92vw);max-height:85vh;overflow:auto';
+const setHead=document.createElement('h2');setHead.textContent='⚙️ Settings';set.append(setHead);
+setModal.append(set);document.body.append(setModal);
+const closeSet=()=>{setModal.style.display='none'};
+setModal.onclick=e=>{if(e.target===setModal)closeSet()};
+btn(bar,'⚙️ Settings',()=>{setModal.style.display=setModal.style.display==='grid'?'none':'grid'});
 const site=[...bar.children].find(b=>b.textContent.includes('Full site'));
 $('save').parentNode.previousElementSibling.hidden=true;
-const mid=document.createElement('div');mid.className='row';mid.append($('move'),site);set.append($('fl').parentNode,$('seasons'),$('weather'),mid,$('save').parentNode,$('note'));
+const mid=document.createElement('div');mid.className='row';mid.append($('move'),site);
+const closeRow=document.createElement('div');closeRow.className='row';btn(closeRow,'Close',closeSet);
+set.append($('fl').parentNode,$('seasons'),$('weather'),mid,$('save').parentNode,$('note'),closeRow);
 const mine=btn($('go').parentNode,'📖 My questions',()=>{open('quests');if(S.last==='h')$('hw').scrollIntoView()});mine.id='mine';
 const base=draw;draw=function(){base();homework();$('gift').textContent=(S.chest>0?'✨ ':'🎁 ')+S.gifts;$('count').textContent+=' · 👾 Boss HP '+(100-points(S.p[S.cur]))+'%';const p=S.p[S.cur],math=p.k==='📐';
 for(const o of $('t').options)o.hidden=o.disabled=math&&+o.value>10;$('m').hidden=math;$('mcq').previousElementSibling.hidden=!p.m;
