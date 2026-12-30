@@ -521,7 +521,7 @@ if(!v.farm||!Array.isArray(v.farm.p)||!v.farm.p.every(q=>Array.isArray(q.done))|
 put('farm',v.farm);put('len',v.len||[25,5]);put('season',v.season||'spring');location.reload()}catch(x){$('note').textContent='That file isn’t a farm backup.'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 requestAnimationFrame(frame);
-show('quests');setSeason(season);draw();tick();setInterval(tick,500);
+show('quests');setSeason(season);tick();setInterval(()=>{try{tick()}catch(e){console.error('tick error:',e)}},500);try{draw()}catch(e){console.error('draw error:',e)}
 </script><script>
 const G=$('scene'),X=G.getContext('2d');G.width=960;G.height=940;G.style.aspectRatio='480/470';S.field=S.field||0;
 const pets={Cat:[200,250],Dog:[290,250]},tree=(x,y,c)=>{R('#6b3f1f',x+12,y+30,7,20);R('#0003',x-1,y+9,32,27);R(c,x,y+8,30,26);R(c,x+6,y,18,10);R('#fff4',x+6,y+13,8,6);R('#0002',x+4,y+27,22,5)};
@@ -2083,6 +2083,7 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e
   const _origTickMega = tick;
   tick = function(){
     _origTickMega();
+    if(!S.plots || !S.sprinkPlots) return;
     const todayStr = new Date().toDateString();
     let changed = false;
     S.plots.forEach((e, i) => {
