@@ -1079,111 +1079,38 @@ function updateSfxBtn() {
 }
 updateSfxBtn();
 
-// 3. Cozy Ambient Sound Mixer (5 synthesized Web Audio loops)
+// 3. Cozy Ambient Sound Mixer (9 real audio files from ./audio/)
 const AMBIENT_DEFS = [
-  { id: 'rain', label: '🌧️ Rain' },
-  { id: 'fire', label: '🔥 Campfire' },
-  { id: 'wind', label: '🍃 Wind' },
-  { id: 'creek', label: '🌊 Creek' },
-  { id: 'crickets', label: '🌙 Crickets' }
+  { id: 'rain', label: '🌧️ Long Rain', file: 'audio/long-rain-ambience-1247.mp3' },
+  { id: 'lightrain', label: '🌦️ Light Rain', file: 'audio/light-rain-loop-2393.mp3' },
+  { id: 'fire', label: '🔥 Campfire', file: 'audio/campfire-burning-crackles-1329.mp3' },
+  { id: 'wind', label: '🍃 Wind', file: 'audio/wind-blowing-ambience-2658.mp3' },
+  { id: 'river', label: '🌊 Forest River', file: 'audio/river-atmosphere-in-a-forest-2450.mp3' },
+  { id: 'waves', label: '🏖️ Sea Waves', file: 'audio/close-sea-waves-loop-1195.mp3' },
+  { id: 'birds', label: '🐦 Forest Birds', file: 'audio/forest-birds-ambience-1210.mp3' },
+  { id: 'crickets', label: '🦗 Crickets', file: 'audio/crickets-and-insects-in-the-wild-ambience-39.mp3' },
+  { id: 'night', label: '🌙 Night Forest', file: 'audio/night-forest-with-insects-2414.mp3' }
 ];
 const _ambNodes = {};
 let _ambVol = Number(load('ambVol') ?? 0.35);
 const _ambActive = new Set();
 
-function makeNoiseBuffer(ac, seconds = 2, type = 'pink') {
-  const len = ac.sampleRate * seconds;
-  const buf = ac.createBuffer(1, len, ac.sampleRate);
-  const data = buf.getChannelData(0);
-  if (type === 'white') {
-    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-  } else if (type === 'brown') {
-    let last = 0;
-    for (let i = 0; i < len; i++) {
-      const w = Math.random() * 2 - 1;
-      data[i] = (last + 0.02 * w) / 1.02;
-      last = data[i];
-      data[i] *= 3.5;
-    }
-  } else {
-    let b0 = 0, b1 = 0, b2 = 0;
-    for (let i = 0; i < len; i++) {
-      const w = Math.random() * 2 - 1;
-      b0 = 0.997 * b0 + w * 0.029;
-      b1 = 0.985 * b1 + w * 0.032;
-      b2 = 0.950 * b2 + w * 0.048;
-      data[i] = (b0 + b1 + b2 + w * 0.05) * 0.6;
-    }
-  }
-  return buf;
-}
-
 function startAmbient(id) {
-  const ac = getAC();
-  const master = ac.createGain();
-  master.gain.value = _ambVol;
-  master.connect(ac.destination);
-  const cleanups = [];
-
-  if (id === 'rain') {
-    const src = ac.createBufferSource();
-    src.buffer = makeNoiseBuffer(ac, 3, 'pink'); src.loop = true;
-    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 0.6;
-    const g = ac.createGain(); g.gain.value = 0.55;
-    src.connect(f); f.connect(g); g.connect(master); src.start();
-    cleanups.push(() => src.stop());
-  } else if (id === 'fire') {
-    const src = ac.createBufferSource();
-    src.buffer = makeNoiseBuffer(ac, 3, 'brown'); src.loop = true;
-    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380;
-    const g = ac.createGain(); g.gain.value = 0.7;
-    src.connect(f); f.connect(g); g.connect(master); src.start();
-    const iv = setInterval(() => {
-      if (!_ambActive.has('fire')) return;
-      const c = ac.createOscillator(), cg = ac.createGain();
-      c.type = 'square'; c.frequency.value = 900 + Math.random() * 1400;
-      cg.gain.setValueAtTime(0.06 * _ambVol, ac.currentTime);
-      cg.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.025);
-      c.connect(cg); cg.connect(ac.destination); c.start(); c.stop(ac.currentTime + 0.03);
-    }, 260);
-    cleanups.push(() => { src.stop(); clearInterval(iv); });
-  } else if (id === 'wind') {
-    const src = ac.createBufferSource();
-    src.buffer = makeNoiseBuffer(ac, 4, 'pink'); src.loop = true;
-    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 320; f.Q.value = 1.8;
-    const lfo = ac.createOscillator(), lfoG = ac.createGain();
-    lfo.frequency.value = 0.14; lfoG.gain.value = 160;
-    lfo.connect(lfoG); lfoG.connect(f.frequency); lfo.start();
-    const g = ac.createGain(); g.gain.value = 0.55;
-    src.connect(f); f.connect(g); g.connect(master); src.start();
-    cleanups.push(() => { src.stop(); lfo.stop(); });
-  } else if (id === 'creek') {
-    const src = ac.createBufferSource();
-    src.buffer = makeNoiseBuffer(ac, 3, 'white'); src.loop = true;
-    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 0.9;
-    const lfo = ac.createOscillator(), lfoG = ac.createGain();
-    lfo.frequency.value = 0.6; lfoG.gain.value = 220;
-    lfo.connect(lfoG); lfoG.connect(f.frequency); lfo.start();
-    const g = ac.createGain(); g.gain.value = 0.22;
-    src.connect(f); f.connect(g); g.connect(master); src.start();
-    cleanups.push(() => { src.stop(); lfo.stop(); });
-  } else if (id === 'crickets') {
-    const iv = setInterval(() => {
-      if (!_ambActive.has('crickets')) return;
-      const now = ac.currentTime;
-      for (let i = 0; i < 3; i++) {
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.type = 'sine'; o.frequency.value = 4200 + Math.random() * 250;
-        g.gain.setValueAtTime(0.001, now + i * 0.06);
-        g.gain.linearRampToValueAtTime(0.03 * _ambVol, now + i * 0.06 + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.05);
-        o.connect(g); g.connect(ac.destination); o.start(now + i * 0.06); o.stop(now + i * 0.06 + 0.055);
-      }
-    }, 950 + Math.random() * 350);
-    cleanups.push(() => clearInterval(iv));
-  }
-
-  _ambNodes[id] = { master, stop: () => cleanups.forEach(fn => { try { fn(); } catch (e) {} }) };
+  const def = AMBIENT_DEFS.find(x => x.id === id);
+  if (!def) return;
+  const audio = new Audio(def.file);
+  audio.loop = true;
+  audio.preload = 'auto';
+  audio.volume = _ambVol;
+  audio.play().catch(err => {
+    console.warn('Could not play ' + def.file, err);
+  });
+  _ambNodes[id] = {
+    audio,
+    stop: () => {
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+    }
+  };
 }
 
 function toggleAmbient(id) {
@@ -1197,37 +1124,42 @@ function toggleAmbient(id) {
   renderAmbient();
 }
 
-// Build Cozy Sounds section inside Settings modal
 const ambBox = document.createElement('div');
-ambBox.className = 'row';
-ambBox.style.flexDirection = 'column';
 ambBox.style.marginTop = '8px';
-const ambTitle = document.createElement('b');
-ambTitle.textContent = '🎧 Cozy Ambient Sounds';
-const ambPills = document.createElement('div');
-ambPills.className = 'pills';
-ambPills.style.justifyContent = 'center';
-const volRow = document.createElement('div');
-volRow.className = 'row';
-volRow.style.width = '100%';
-volRow.innerHTML = 'Volume ';
-const volSlider = document.createElement('input');
-volSlider.type = 'range'; volSlider.min = '0'; volSlider.max = '1'; volSlider.step = '0.05';
-volSlider.value = String(_ambVol);
-volSlider.style.width = '150px'; volSlider.style.minHeight = '28px';
-volSlider.oninput = () => {
-  _ambVol = Number(volSlider.value);
+const ambTitle = document.createElement('div');
+ambTitle.textContent = '🎧 Ambient Sounds';
+ambTitle.style.fontWeight = '700';
+ambTitle.style.marginBottom = '6px';
+const ambGrid = document.createElement('div');
+ambGrid.className = 'pills';
+const ambVolRow = document.createElement('div');
+ambVolRow.className = 'row';
+const ambVolLabel = document.createElement('span');
+ambVolLabel.textContent = 'Volume';
+const ambSlider = document.createElement('input');
+ambSlider.type = 'range';
+ambSlider.min = '0';
+ambSlider.max = '1';
+ambSlider.step = '0.05';
+ambSlider.value = String(_ambVol);
+ambSlider.style.width = '140px';
+ambSlider.style.minHeight = '32px';
+ambSlider.oninput = () => {
+  _ambVol = Number(ambSlider.value);
   put('ambVol', _ambVol);
-  for (const k in _ambNodes) _ambNodes[k].master.gain.value = _ambVol;
+  for (const id in _ambNodes) {
+    if (_ambNodes[id].audio) _ambNodes[id].audio.volume = _ambVol;
+  }
 };
-volRow.append(volSlider);
-ambBox.append(ambTitle, ambPills, volRow);
+ambVolRow.append(ambVolLabel, ambSlider);
+ambBox.append(ambTitle, ambGrid, ambVolRow);
 
 function renderAmbient() {
-  ambPills.textContent = '';
-  AMBIENT_DEFS.forEach(({ id, label }) => {
-    const b = btn(ambPills, label, () => toggleAmbient(id));
-    b.setAttribute('aria-pressed', _ambActive.has(id));
+  ambGrid.textContent = '';
+  AMBIENT_DEFS.forEach(def => {
+    const on = _ambActive.has(def.id);
+    const b = btn(ambGrid, def.label, () => toggleAmbient(def.id));
+    b.setAttribute('aria-pressed', on);
   });
 }
 renderAmbient();
