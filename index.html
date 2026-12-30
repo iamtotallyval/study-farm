@@ -308,6 +308,7 @@ body.focusing #over{font-size:1.75rem}
 #goods .shop-head{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-weight:700;margin-top:8px}
 #goods .shop-head::before,#goods .shop-head::after{content:"";flex:1;border-top:3px solid var(--edge)}
 .pet-row span{min-width:130px}
+#hwBox{display:flex;align-items:center;gap:10px;background:#fff0c8;border:3px solid var(--edge);border-radius:6px;padding:6px 10px;margin:6px 0;font-weight:700}
 </style><style>
 @keyframes btnPop{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
 .q-pop{animation:btnPop .22s ease}
@@ -391,7 +392,7 @@ const earned=()=>S.bonus+S.p.reduce((s,q)=>s+q.done.reduce((x,n)=>x+(n<=q.m?5:30
 const gold=()=>Math.max(0,earned()-(S.spent||0)-items.reduce((s,x)=>s+(S.own.includes(x[0])?x[1]:0),0));
 // original pixel sprites
 const C={k:'#3a2116',w:'#fff8ea',r:'#d8432f',y:'#ffd23f',o:'#e98a2b',g:'#3f8f35',l:'#74c24a',b:'#8a5328',s:'#a9adb8',u:'#5bb8e8',p:'#f48fb1'};
-const CROPS={Carrot:['#e98a2b',10,30,4],Strawberry:['#d8432f',20,60,8],Corn:['#ffd23f',30,90,12],Tomato:['#ff6347',40,120,16],Pumpkin:['#d96c12',60,200,25],Potato:['#c9a066',15,40,6],Blueberry:['#5566d8',25,75,10],Watermelon:['#2f9e44',50,160,20],Sunflower:['#ffcc00',20,55,8],Eggplant:['#7b3fa0',35,100,14],Cauliflower:['#f4f0d8',45,140,18]};
+const CROPS={Carrot:['#e98a2b',10,30,4],Strawberry:['#d8432f',20,60,8],Corn:['#ffd23f',30,90,12],Tomato:['#ff6347',40,120,16],Pumpkin:['#d96c12',60,200,25],Potato:['#c9a066',15,40,6],Blueberry:['#5566d8',25,75,10],Watermelon:['#2f9e44',50,160,20],Sunflower:['#ffcc00',20,55,8],Eggplant:['#7b3fa0',35,100,14],Cauliflower:['#f4f0d8',45,140,18],Radish:['#e8457a',10,35,5],Lettuce:['#b5f584',15,45,7],Wheat:['#e8b04a',20,50,9],Chili:['#c81e1e',35,95,13],Grapes:['#8e44ad',50,150,19],Pineapple:['#ffb000',60,190,24]};
 function crop(g,n,x,y,v){const R=(c,a,b,w,z)=>{g.fillStyle=c;g.fillRect(x+a,y+b,w,z)},c=CROPS[n][0];
 for(const d of[3,12]){if(v<34){R('#3f8f35',d+2,6,1,4);R('#74c24a',d+1,6,3,1);continue}
 R('#3f8f35',d+2,3,2,8);R('#74c24a',d,5,6,3);if(v<67)continue;
@@ -852,7 +853,13 @@ const LORE={
   'Watermelon':'Big summer prize for long study blocks.',
   'Sunflower':'Always turns toward the bright side.',
   'Eggplant':'Deep purple farm gem.',
-  'Cauliflower':'Crisp white prize of the valley.'
+  'Cauliflower':'Crisp white prize of the valley.',
+  'Radish':'Quick, peppery and pink.',
+  'Lettuce':'Fresh leaves for a light study snack.',
+  'Wheat':'Golden grain from patient work.',
+  'Chili':'A spicy boost for tough questions.',
+  'Grapes':'A sweet bunch, one question at a time.',
+  'Pineapple':'Slow to grow, worth the wait.'
 };
 const _origRenderColl=renderCollection;
 renderCollection=function(){
@@ -1960,14 +1967,13 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e
     b.classList.remove('q-pop'); void b.offsetWidth; b.classList.add('q-pop');
     spawnToast(isMcq ? '+5g' : '+30g', r.left + r.width/2, r.top - 6);
     spawnCoinBurst(r.left + r.width/2, r.top + r.height/2);
-    bossHitFX(isMcq ? 2 : 12);
     if(typeof sfx === 'function') sfx('coin');
   }, true);
 
   // Confetti on boss defeat / daily quest popup
   const _origPopVfx = pop;
   pop = function(title, text){
-    if(title && (title.includes('Boss defeated') || title.includes('Daily quest done'))){
+    if(title && (title.includes('Boss defeated') || title.includes('Mob defeated') || title.includes('Daily quest done'))){
       spawnConfetti();
     }
     _origPopVfx(title, text);
@@ -2380,6 +2386,37 @@ const mine=all.filter(b=>list?named(b,list):other(b));if(list&&title.includes('A
 const sceneLove=scene;scene=function(){sceneLove();if(inside)return;X.save();X.setTransform(2,0,0,2,0,140);
 const at={Duck:[388,314],Bunny:[104,212]};['Chicken','Cow','Sheep'].filter(n=>S.own.includes(n)).forEach((n,i)=>at[n]=[356+i*38,70]);
 for(const n in at)if(S.own.includes(n)&&(S.love[n]||0)>=5)word('♥',at[n][0],at[n][1]);X.restore()};
+draw();
+</script>
+<script>
+// [name, 10x8 pixel art]
+const HW_MOBS=[['Cave Bat',['..........','k........k','kk.k..k.kk','kkkkkkkkkk','kkkrkkrkkk','k.kkwwkk.k','...kkkk...','..........']],
+['Grumpy Shroom',['...rrrr...','..rwrrrr..','.rrrrrwrr.','rwrrrrrrrr','..wkwwkw..','..wwkkww..','..wwwwww..','...b..b...']],
+['Snappy Crab',['oo......oo','o.o....o.o','oo.k..k.oo','.o.o..o.o.','..oooooo..','.oowwwwoo.','..oooooo..','.o.o..o.o.']]];
+const PAPER_MOBS=[['Pumpkin Imp',['....gg....','...g......','..oooooo..','.oykooyko.','.oooooooo.','.okykykyo.','..okkkko..','...o..o...']],
+['Web Spider',['....ss....','k...ss...k','.k.kkkk.k.','..kkkkkk..','kkkrkkrkkk','..kkkkkk..','.k.kwwk.k.','k........k']],
+['Tiny Dragon',['.y....y...','.gggggg...','.gkggkg...','.gggggg.ll','..gyyg.lll','.ggyyggll.','g.gyyg.g..','..g..g....']]];
+const mobOf=o=>{if(o.mob===undefined){o.mob=Math.floor(Math.random()*3);save()}return o.mob};
+const hwHp=k=>Math.round(100-k.done.length/k.t*100);
+function paintMob(c,mob,hp){const g=c.getContext('2d');g.clearRect(0,0,10,10);
+if(hp<=0){g.fillStyle='#ffd23f';g.fillRect(3,2,4,4);g.fillRect(4,6,2,2);g.fillRect(2,8,6,1);return}
+mob[1].forEach((row,j)=>[...row].forEach((ch,i)=>{if(C[ch]){g.fillStyle=C[ch];g.fillRect(i,j+1,1,1)}}))}
+const mobCanvas=(mob,hp,size)=>{const c=document.createElement('canvas');c.width=c.height=10;c.style.cssText='width:'+size+'px;height:'+size+'px;flex-shrink:0';paintMob(c,mob,hp);return c};
+drawBossSprite=function(p){const m=PAPER_MOBS[mobOf(p)],hp=100-points(p);paintMob($('bossC'),m,hp);$('bossName').textContent=(hp<=0?'Defeated! ':'')+m[0];$('bossHp').textContent=hp<=0?'🏆 0% HP':'HP '+hp+'%'};
+const drawMobs=draw;draw=function(){drawMobs();const rows=[...$('hw').children].filter(e=>e.className==='row');
+S.hw.forEach((k,i)=>{const m=HW_MOBS[mobOf(k)],hp=hwHp(k),b=rows[i]&&rows[i].querySelector('button');if(!b)return;
+const icon=mobCanvas(m,hp,24);icon.style.cssText+=';display:inline-block;vertical-align:middle;margin-right:6px';b.prepend(icon);
+if(S.open!==k.id)return;const box=document.createElement('div'),info=document.createElement('div');box.id='hwBox';info.textContent=(hp<=0?'Defeated! ':'')+m[0]+' · HP '+hp+'%';
+const c=mobCanvas(m,hp,44);c.id='hwMob';box.append(c,info);rows[i].after(box)})};
+function hitFX(el,dmg){if(!el||dmg<=0)return;el.classList.remove('boss-hit');void el.offsetWidth;el.classList.add('boss-hit');
+const r=el.getBoundingClientRect(),t=document.createElement('div');t.className='fx-toast hp';t.textContent='-'+dmg+' HP';t.style.left=r.left+r.width/2+'px';t.style.top=r.top-4+'px';document.body.append(t);setTimeout(()=>t.remove(),880)}
+// runs before the tick is applied, then compares HP afterwards
+document.addEventListener('click',e=>{const b=e.target.closest('#mcq button.q,#big button.big,#hw button.q');if(!b||b.getAttribute('aria-pressed')==='true')return;
+if(b.closest('#hw')){const k=S.hw.find(x=>x.id===S.open);if(!k)return;const before=hwHp(k),n=[...b.parentNode.children].indexOf(b)+1,gold5=!k.paid.includes(n),r=b.getBoundingClientRect();
+setTimeout(()=>{hitFX($('hwMob'),before-hwHp(k));if(typeof sfx==='function')sfx('coin');
+if(gold5){const t=document.createElement('div');t.className='fx-toast';t.textContent='+5g';t.style.left=r.left+r.width/2+'px';t.style.top=r.top-6+'px';document.body.append(t);setTimeout(()=>t.remove(),880)}
+if(k.done.length===k.t)pop('👾 Mob defeated!',k.n+' complete!')})}
+else{const p=S.p[S.cur],before=100-points(p);setTimeout(()=>hitFX($('bossC'),before-(100-points(p))))}},true);
 draw();
 </script>
 <script>
