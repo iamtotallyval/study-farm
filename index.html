@@ -305,6 +305,9 @@ body.focusing #over{font-size:1.75rem}
 #bossC{width:44px;height:44px;flex-shrink:0}
 #bossMeta{flex:1;line-height:1.25}
 #bossMeta b{display:block;font-size:1rem}
+#goods .shop-head{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-weight:700;margin-top:8px}
+#goods .shop-head::before,#goods .shop-head::after{content:"";flex:1;border-top:3px solid var(--edge)}
+.pet-row span{min-width:130px}
 </style><style>
 @keyframes btnPop{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
 .q-pop{animation:btnPop .22s ease}
@@ -360,6 +363,10 @@ if(!load('farm')){const b=load('farm_backup');if(b&&b.farm&&Array.isArray(b.farm
 let S=load('farm')||{cur:0,p:fresh()};
 S.own=S.own||[];S.bonus=S.bonus||0;S.gifts=S.gifts||0;
 S.p.forEach((q,i)=>{q.k=q.k||(i<5?'⚗️':'🧲');q.id=q.id||'q'+i+Date.now()});
+if(!S.price2){const up={Cat:200,Cow:400,Dog:250,Sheep:300,Duck:180,Bunny:220};for(const n in up)if((S.own||[]).includes(n))S.spent=(S.spent||0)-up[n];S.price2=1}
+S.love=S.love||{};S.petted=S.petted||{};
+const penPrice=(n,v)=>(S.love[n]||0)>=3?Math.round(v*1.25):v,label=n=>(S.names[n]||n)+((S.love[n]||0)>=5?' ♥':'');
+const canPet=n=>S.own.includes(n)&&(S.fx||0)>(S.petted[n]||0);
 S.me=S.me||'Farmer';S.names=S.names||{};S.wx=S.wx||'off';
 function today(){const d=new Date().toDateString();if(!S.day||S.day.d!==d)S.day={d,m:[],b:[],f:0,paid:[]};return S.day}
 const goals=()=>{const d=today(),n=d.m.length+d.b.length;return[['Tick 10 questions',n,10,40],['Tick 20 questions',n,20,60],['Do 2 focus sessions',d.f,2,40]]};
@@ -379,7 +386,7 @@ let past=[];const mark=()=>{past.push(JSON.stringify(S));if(past.length>20)past.
 let save=()=>put('farm',S);const full=p=>p.done.length===p.t;
 function points(p){const a=p.done.filter(n=>n<=p.m).length,big=p.t-p.m,w=p.m&&big>0?30:p.m?100:0;
 return Math.round((p.m?a/p.m*w:0)+(big>0?(p.done.length-a)/big*(100-w):0))}
-const items=[['Flowers',60],['Chicken',100],['Oak tree',180],['Cat',300],['Cow',500],['Dog',650],['Fountain',800],['Cottage',1200],['Statue',2000]];
+const items=[['Flowers',60],['Chicken',100],['Oak tree',180],['Cat',500],['Cow',900],['Dog',900],['Fountain',800],['Cottage',1200],['Statue',2000]];
 const earned=()=>S.bonus+S.p.reduce((s,q)=>s+q.done.reduce((x,n)=>x+(n<=q.m?5:30),0)+(full(q)?100:0),0);
 const gold=()=>Math.max(0,earned()-(S.spent||0)-items.reduce((s,x)=>s+(S.own.includes(x[0])?x[1]:0),0));
 // original pixel sprites
@@ -530,7 +537,7 @@ const sky=()=>{const h=new Date().getHours()+new Date().getMinutes()/60,night=h<
 R(night?'#202a5c':dusk?'#f7a26b':'#9bd9f5',0,-70,480,70);const f=night?((h+5)%24)/11:(h-6)/13,x=20+f*420,y=-36-Math.sin(f*Math.PI)*24;
 E(night?'#fff8ea':'#ffd23f',x,y,24,24);if(night){E('#202a5c',x+8,y-3,20,20);for(let i=0;i<30;i++){const z=(Math.sin(clock/600+i*7)>.3||S.still)?3:1;R('#fff',(i*197+i*i*31)%480,-68+(i*i*17+i*11)%52,z,z)}}else for(let i=0;i<3;i++){const a=(i*170+(S.still?0:clock*.006))%540-60;E('#fffc',a,-62+i*9,48,14);E('#fffc',a+12,-70+i*9,26,18)}};
 Object.assign(CROPS,{Potato:['#c9a066',15,40,6],Blueberry:['#5566d8',25,75,10],Watermelon:['#2f9e44',50,160,20],Sunflower:['#ffcc00',20,55,8],Eggplant:['#7b3fa0',35,100,14],Cauliflower:['#f4f0d8',45,140,18]});
-art.Sheep=['..........','..wwwww...','.wwwwwwkk.','wwwwwwwkk.','wwwwwwww..','.wwwwww...','..k..k....','..k..k....'];items.push(['Sheep',400]);
+art.Sheep=['..........','..wwwww...','.wwwwwwkk.','wwwwwwwkk.','wwwwwwww..','.wwwwww...','..k..k....','..k..k....'];items.push(['Sheep',700]);
 S.deco=S.deco||{};S.got=S.got||{};S.made=S.made||{};S.home=S.home||0;S.fx=S.fx||0;
 items.splice(items.findIndex(x=>x[0]==='Cottage'),1);
 if(!S.hen){S.hen=1;if(!S.own.includes('Chicken')){S.own.push('Chicken');S.bonus+=100}save()}
@@ -544,7 +551,7 @@ function levelUp(){S.lv=S.lv||1;const l=level();if(l<=S.lv)return;let g=0,t=[];w
 function milestones(){const l=level();menu('🏆 '+TITLE[Math.floor(l/5)]+' · Lv '+l,Array.from({length:49},(_,i)=>i+2).map(n=>[(n<=l?'✅ ':'🔒 ')+'Lv '+n+': '+reward_of(n),()=>{},true]))}
 const R=(c,x,y,w,h)=>{X.fillStyle=c;X.fillRect(x,y,w,h)};
 const E=(c,x,y,w,h)=>{for(let j=0;j<h;j++){const d=(j+.5)/h*2-1,r=Math.round(Math.sqrt(1-d*d)*w/2);R(c,x+w/2-r,y+j,r*2,1)}};
-var HIDE=false;const word=(t,x,y)=>{if(HIDE&&(t===S.me||Object.values(S.names||{}).includes(t)||['Ms. Cherry','Volt','Pi','Cat','Dog'].includes(t)))return;X.font='13px "Pixelify Sans",monospace';X.textAlign='center';X.strokeStyle='#3d1b08';X.lineWidth=3;X.lineJoin='round';X.strokeText(t,x,y);X.fillStyle='#fff';X.fillText(t,x,y)};
+var HIDE=false;const word=(t,x,y)=>{if(HIDE&&(t===S.me||Object.values(S.names||{}).includes(t.replace(/ ♥$/,''))||['Ms. Cherry','Volt','Pi','Cat','Dog'].includes(t.replace(/ ♥$/,''))))return;X.font='13px "Pixelify Sans",monospace';X.textAlign='center';X.strokeStyle='#3d1b08';X.lineWidth=3;X.lineJoin='round';X.strokeText(t,x,y);X.fillStyle='#fff';X.fillText(t,x,y)};
 const OUT=[['Overalls',1],['Dress',2],['Hoodie',4],['Wizard hat',6],['Flower crown',8],['Hero cape',15],['Royal crown',25],['Golden outfit',50]];
 function person(x,y,hair,shirt,pants,hat,style,step){if(HIDE)return;
 const r=(c,a,b,w,h)=>R(c,x+a,y+b,w,h),e=(c,a,b,w,h)=>E(c,x+a,y+b,w,h),O='#42221e',skin='#f6c49a';
@@ -585,7 +592,7 @@ for(const k in SPOT){const[x,y,n,c]=SPOT[k],v=S.deco[k];if(!v){R('#3d1b08',x+16,
 if(k==='rug'){}else if(k==='wall'){R('#53240c',x,y,56,42);R(c[v-1],x+4,y+4,48,34)}else if(k==='shelf'){R('#53240c',x,y+30,90,8);for(let i=0;i<9;i++)R(i%2?c[v-1]:'#ffdf9b',x+4+i*9,y+6+(i%3)*3,7,24-(i%3)*3)}else{R('#a0522d',x+8,y+34,28,26);E(c[v-1],x,y,44,40)}}
 R('#53240c',26,134,120,40);R('#a86c38',30,138,112,32);;S.p.filter(full).slice(0,9).forEach((q,i)=>{E('#6fcf5a',33+i*12,139,10,8);R('#233',35+i*12,142,2,2);R('#233',39+i*12,142,2,2);R('#ffd23f',34+i*12,146,8,9);R('#ffd23f',37+i*12,155,2,5)});
 R('#8a5328',330,222,12,16);R('#8a5328',394,222,12,16);R('#53240c',316,166,104,56);R('#5bb8e8',320,170,96,48);Object.keys(S.got).filter(n=>n.startsWith('f:')).forEach((n,i)=>{R(n.includes('Golden')?'#ffd23f':['#e98a2b','#fff','#f48fb1'][i%3],326+(i%4)*22,178+Math.floor(i/4)*18,12,6)});
-['Cat','Dog'].filter(n=>S.own.includes(n)).forEach((n,i)=>{sprite(X,n,70+i*300,320,3);word(S.names[n]||n,85+i*300,316)});word('🚪 Go outside',240,388)}
+['Cat','Dog'].filter(n=>S.own.includes(n)).forEach((n,i)=>{sprite(X,n,70+i*300,320,3);word(label(n),85+i*300,316)});word('🚪 Go outside',240,388)}
 else{const c={spring:['#7cc456','#f48fb1'],summer:['#5fb33f','#2f8a35'],fall:['#c7973d','#d9622b'],winter:['#e3edf7','#9fc0d8']}[season];
 sky();R(c[0],0,0,480,400);[[-6,-34],[24,-44],[68,-36],[96,-48],[140,-32],[188,-45],[214,-36],[262,-47],[306,-34],[334,-42],[384,-33],[410,-46],[452,-37]].forEach(([x,y])=>tree(x,y,c[1]));for(let i=0;i<40;i++){const a=(i*131)%470,b=110+(i*71)%280;R('#3f8f35',a,b,2,6);R('#3f8f35',a+4,b+2,2,4);if(i%3===0&&season!=='winter')R(i%2?'#fff':'#ffd23f',a,b-3,4,4)}for(let i=0;i<220;i++)R('#0001',(i*97)%476,(i*61)%396,4,2);
 R('#d8b074',0,246,480,30);R('#d8b074',56,100,30,160);
@@ -609,7 +616,7 @@ if(L>=50)for(let i=0;i<24;i++){const q=(clock/20+i*9)%40;R(['#ffd23f','#ff8fb1',
 [[70,292],[420,252],[300,382],[60,236]].forEach(([x,y])=>{E('#6f7580',x,y,18,12);E('#a9adb8',x+2,y,13,8)});
 R('#8a5328',232,296,60,16);R('#53240c',236,312,5,16);R('#53240c',283,312,5,16);R('#fff',248,298,18,10);
 folk.forEach(([n,x,y,,h,s,p],i)=>{person(x,y,h,s,p,['#ff8fb1','#3f6fd0','#ffd23f'][i],[1,3,4][i],0);word(n,x+16,y-4)})}
-if(!inside)['Cat','Dog'].filter(n=>S.own.includes(n)).forEach((n,i)=>{const a=pets[n],tx=me.x+(i?34:-30),ty=me.y+20;if(!S.still){a[0]+=(tx-a[0])*.05;a[1]+=(ty-a[1])*.05}sprite(X,n,Math.round(a[0]),Math.round(a[1]),3);word(S.names[n]||n,a[0]+15,a[1]-2)});
+if(!inside)['Cat','Dog'].filter(n=>S.own.includes(n)).forEach((n,i)=>{const a=pets[n],tx=me.x+(i?34:-30),ty=me.y+20;if(!S.still){a[0]+=(tx-a[0])*.05;a[1]+=(ty-a[1])*.05}sprite(X,n,Math.round(a[0]),Math.round(a[1]),3);word(label(n),a[0]+15,a[1]-2)});
 person(Math.round(me.x),Math.round(me.y),col('h'),col('S'),col('P'),col('H'),S.look.o||0,step);word(S.me,me.x+16,me.y-4);
 X.setTransform(2, 0, 0, 2, 0, 0);if(!inside&&['rain','snow','petals'].includes(S.wx))for(let i=0;i<80;i++){const rain=S.wx==='rain',v={rain:.3,snow:.04,petals:.06}[S.wx],y=(i*67+(S.still?0:clock*v))%470,x=(i*53+(rain?0:Math.sin(y/30+i)*14)+480)%480;R({rain:'#d4efff',snow:'#fff',petals:'#ff9fc4'}[S.wx],x,y,rain?2:5,rain?10:5)}};
 frame=function(t){const dt=Math.min(50,t-lastT);lastT=t;clock=t;
@@ -765,7 +772,7 @@ G.onclick=function(e){
       if(S.own.includes(n)&&pets[n]){
         const [ax,ay]=pets[n];
         if(Math.abs(x-(ax+12))<22&&Math.abs(y-(ay+12))<22){
-          addFloat('♥',ax+14,ay-4,'#ff6b8b');bounceScene();return;
+          addFloat('♥',ax+14,ay-4,'#ff6b8b');bounceScene();if(canPet(n)){petOne(n);draw()}return;
         }
       }
     }
@@ -776,7 +783,7 @@ G.onclick=function(e){
       if(Math.abs(x-(ax+14))<20&&Math.abs(y-(ay+14))<20){
         const ready=(S.grow??S.ticks)-(S.made[n]||0)>=10;
         if(ready){
-          S.made[n]=S.grow??S.ticks;const val=PEN_P[n][1];gain(val);
+          S.made[n]=S.grow??S.ticks;const val=penPrice(n,PEN_P[n][1]);gain(val);
           addFloat('+'+val+'g '+PEN_P[n][0],ax+14,ay-8,'#ffd23f');bounceScene();sparks=4;
         }else{
           addFloat('♥',ax+14,ay-6,'#ff6b8b');bounceScene();
@@ -1578,7 +1585,7 @@ G.onclick = function(e) {
     }
   }
   if (!inside && !focusing() && x >= 318 && x <= 468 && y >= 20 && y <= 116) {
-    return walk(304, 150, barnMenu);
+    return walk(304, 150, () => { petPen(); barnMenu(); });
   }
   _preGClick4.call(this, e);
 };
@@ -1776,7 +1783,7 @@ scene = function() {
     ['Cat', 'Dog'].filter(n => S.own.includes(n)).forEach((n, i) => {
       const lx = 70 + i * 300, ly = 320;
       sprite(X, n, lx, ly, 3);
-      word(S.names[n] || n, lx + 15, ly - 4);
+      word(label(n), lx + 15, ly - 4);
     });
     // 2. Inside: draw Farmer on top of everything
     const w = me.x !== me.tx || me.y !== me.ty;
@@ -1808,7 +1815,7 @@ scene = function() {
       const a = pets[n];
       if (!a) return;
       sprite(X, n, Math.round(a[0]), Math.round(a[1]), 3);
-      word(S.names[n] || n, Math.round(a[0]) + 15, Math.round(a[1]) - 4);
+      word(label(n), Math.round(a[0]) + 15, Math.round(a[1]) - 4);
     });
 
     // 4. Outside: draw Farmer on the very top layer
@@ -1836,7 +1843,7 @@ const done2=sessionDone;sessionDone=function(){seed();done2();auto()};
 const day=()=>new Date().toDateString(),ripe=e=>e.c&&grown(e)>=100;
 const PROD={Chicken:['Egg',20],Cow:['Milk',50],Sheep:['Wool',40]};
 const ready=()=>Object.keys(PROD).filter(n=>S.own.includes(n)&&(S.grow??S.ticks)-(S.made[n]||0)>=10);
-function items4(plots,animals){return[...plots.map(e=>{const gold=Math.random()<(e.w?.2:.08);return{crop:CROPS[e.c][2],n:(gold?'Golden ':'')+e.c,v:CROPS[e.c][2]*(gold?3:1),take(){delete e.c;delete e.w}}}),...animals.map(a=>({n:PROD[a][0],v:PROD[a][1],take(){S.made[a]=S.grow??S.ticks}}))]}
+function items4(plots,animals){return[...plots.map(e=>{const gold=Math.random()<(e.w?.2:.08);return{crop:CROPS[e.c][2],n:(gold?'Golden ':'')+e.c,v:CROPS[e.c][2]*(gold?3:1),take(){delete e.c;delete e.w}}}),...animals.map(a=>({n:PROD[a][0],v:penPrice(a,PROD[a][1]),take(){S.made[a]=S.grow??S.ticks}}))]}
 function offer(list){if(!list.length)return pop('🧺','Nothing is ready yet. Focus to grow more.');const v=list.reduce((s,x)=>s+x.v,0),x=Math.ceil(v/5),names=list.map(i=>i.n).join(', ');
 const use=cook=>{mark();list.forEach(i=>{i.take();S.got[i.n]=1});if(cook){S.xpx=(S.xpx||0)+x;S.meals=(S.meals||0)+1}else{S.bonus+=v;list.forEach(i=>{if(i.crop&&S.buff&&S.buff.gold>0){S.buff.gold--;S.bonus+=Math.round(i.crop*.5)}})}S.xpx=(S.xpx||0)+list.length*2;save();shut();sparks=6;draw()};
 menu(names,[['💰 Sell · +'+v+'g',()=>use(false)],['🍳 Cook · +'+x+' XP',()=>use(true)]])}
@@ -1850,7 +1857,7 @@ mine.forEach(n=>hearts[n]=clock+2000);const r=ready();if(r.length)return offer(i
 const all=$('collectAll');all.onclick=()=>{if(!focusing())offer(items4(S.plots.filter(ripe),ready()))};
 if($('fld'))$('fld').style.display='none';
 const click3=G.onclick;G.onclick=function(e){const r=G.getBoundingClientRect(),s=Math.min(r.width/480,r.height/470),x=(e.clientX-r.left-(r.width-480*s)/2)/s,y=(e.clientY-r.top-(r.height-470*s)/2)/s-70;
-if(!pressed&&!inside&&!focusing()&&x>=318&&x<=468&&y>=20&&y<=130&&ready().length)return walk(304,150,pen);click3.call(this,e)};
+if(!pressed&&!inside&&!focusing()&&x>=318&&x<=468&&y>=20&&y<=130&&ready().length)return walk(304,150,()=>{petPen();pen()});click3.call(this,e)};
 const hid=btn($('addC').parentNode,'',()=>{S.showHidden=!S.showHidden;save();draw()});
 $('del').onclick=()=>{const q=S.p[S.cur];if(!q.hidden&&S.p.filter(vis).length<2)return;mark();q.hidden=!q.hidden;if(q.hidden)S.cur=S.p.findIndex(vis);save();draw()};
 btn($('save').parentNode,'♻️ Restore last-opened copy',()=>{const b=load('farm_auto');if(!b)return pop('Auto backup','Nothing saved yet.');menu('Go back to '+b.at+'?',[['Yes, restore',()=>{put('farm',b.farm);put('len',b.len);put('season',b.season);location.reload()}]])});
@@ -2001,8 +2008,8 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e
   // Add Duck & Bunny sprites to art + Shop items
   art.Duck = ['..........','..yy......','.yyyyo....','..yyyy....','.wwwwwy...','wwwwwww...','.wwwww....','..o.o.....'];
   art.Bunny = ['..w..w....','..w..w....','..wwww....','.wkwwkw...','.wwwwww...','..wwww....','.wwwwww...','..w..w....'];
-  if(!items.some(x=>x[0]==='Duck')) items.push(['Duck', 320]);
-  if(!items.some(x=>x[0]==='Bunny')) items.push(['Bunny', 380]);
+  if(!items.some(x=>x[0]==='Duck')) items.push(['Duck', 500]);
+  if(!items.some(x=>x[0]==='Bunny')) items.push(['Bunny', 600]);
 
   // --- 5. Override fish() to respect tiered Fishing Rods ---
   fish = function(){
@@ -2124,9 +2131,9 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e
     const box = $('pets');
     if(!box) return;
     box.textContent = '';
-    const owned = PETS.concat(['Duck','Bunny']).filter(n => S.own.includes(n));
+    const owned = PETS.concat(['Sheep','Duck','Bunny']).filter(n => S.own.includes(n));
     if(!owned.length){
-      box.textContent = 'Buy a chicken, cat, cow, dog, duck or bunny in the shop.';
+      box.textContent = 'Buy an animal in the shop.';
       return;
     }
     owned.forEach(n => {
@@ -2148,6 +2155,11 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e
         sel.onchange = () => { S.petAcc[n] = sel.value; save(); };
         row.append(sel);
       }
+      const h = S.love[n] || 0, info = document.createElement('span');
+      info.textContent = n + ' ' + '♥'.repeat(h) + '♡'.repeat(5 - h);
+      row.prepend(info);
+      const pb = btn(row, canPet(n) ? '🤚 Pet' : 'Petted ✔', () => { petOne(n); draw(); });
+      pb.disabled = !canPet(n);
       box.append(row);
     });
   }
@@ -2355,6 +2367,20 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e
 
   draw();
 })();
+</script>
+<script>
+function petOne(n){if(!canPet(n))return;mark();S.petted[n]=S.fx;const h=S.love[n]=Math.min(5,(S.love[n]||0)+1);
+if(h>=3&&['Cat','Dog','Duck','Bunny'].includes(n)){S.bonus+=15;pop('🎁 '+(S.names[n]||n),'brought you a gift: +15g')}save()}
+function petPen(){const a=['Chicken','Cow','Sheep'].filter(canPet);a.forEach(petOne);if(a.length)draw()}
+const SHOP_GROUPS=[['🐔 Animals',['Chicken','Sheep','Duck','Bunny','Cat','Cow','Dog']],['🌱 Farm and fishing',['New plot','Field is full','Fiberglass','Carbon','Golden Rod']],['🏡 Decorations',null],['🎨 Themes and weather',['Sakura Night','Cozy Autumn','Lantern Festival','Fireflies','Golden Leaves','Shooting Stars']]];
+const drawShop=draw;draw=function(){drawShop();const box=$('goods'),all=[...box.querySelectorAll('button')];
+const named=(b,l)=>l.some(n=>b.textContent.trim().startsWith(n)),other=b=>!SHOP_GROUPS.some(g=>g[1]&&named(b,g[1]));
+box.textContent='';for(const[title,list]of SHOP_GROUPS){const h=document.createElement('div');h.className='shop-head';h.textContent=title;
+const mine=all.filter(b=>list?named(b,list):other(b));if(list&&title.includes('Animals'))mine.sort((a,b)=>list.findIndex(n=>named(a,[n]))-list.findIndex(n=>named(b,[n])));box.append(h,...mine)}};
+const sceneLove=scene;scene=function(){sceneLove();if(inside)return;X.save();X.setTransform(2,0,0,2,0,140);
+const at={Duck:[388,314],Bunny:[104,212]};['Chicken','Cow','Sheep'].filter(n=>S.own.includes(n)).forEach((n,i)=>at[n]=[356+i*38,70]);
+for(const n in at)if(S.own.includes(n)&&(S.love[n]||0)>=5)word('♥',at[n][0],at[n][1]);X.restore()};
+draw();
 </script>
 <script>
 tick();setInterval(()=>{try{tick()}catch(e){console.error('tick error:',e)}},500);
