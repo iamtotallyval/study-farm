@@ -305,7 +305,30 @@ body.focusing #over{font-size:1.75rem}
 #bossC{width:44px;height:44px;flex-shrink:0}
 #bossMeta{flex:1;line-height:1.25}
 #bossMeta b{display:block;font-size:1rem}
-</style></head><body>
+</style><style>
+@keyframes btnPop{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
+.q-pop{animation:btnPop .22s ease}
+@keyframes bossShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.boss-hit{animation:bossShake .26s ease;filter:brightness(2.8) contrast(1.4)}
+.fx-toast{
+  position:fixed;pointer-events:none;z-index:99;
+  font:bold 18px "Pixelify Sans",monospace;color:#ffd966;
+  text-shadow:2px 2px 0 #3d1b08,-1px -1px 0 #3d1b08;
+  animation:fxFloat .85s ease-out forwards;
+}
+.fx-toast.hp{color:#ff6b6b}
+@keyframes fxFloat{0%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-44px) scale(1.12)}}
+.fx-confetti{
+  position:fixed;width:8px;height:8px;pointer-events:none;z-index:98;
+  border:1px solid #3d1b08;
+  animation:fxFall 1.1s ease-out forwards;
+}
+@keyframes fxFall{0%{opacity:1;transform:translate(0,0) rotate(0deg)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(360deg)}}
+.pet-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.pet-row input{flex:1;min-width:120px}
+.pet-row select{width:auto;min-height:42px}
+</style>
+</head><body>
 <main>
 <div>
 <div class="box"><canvas id="scene" width="200" height="170" aria-label="Your pixel farm"></canvas><div class="row"><b id="gold"></b><span id="rank"></span><button id="move"></button></div></div>
@@ -512,7 +535,7 @@ items.splice(items.findIndex(x=>x[0]==='Cottage'),1);
 if(!S.hen){S.hen=1;if(!S.own.includes('Chicken')){S.own.push('Chicken');S.bonus+=100}save()}
 const me={x:250,y:250,tx:250,ty:250,then:null};let inside=false,bite=0,cast=0;
 const focusing=()=>T.end&&!T.rest;
-const xp=()=>(S.xpf??S.fx*100)+S.p.reduce((s,p)=>s+p.done.length*2+(full(p)?Math.min(160,p.t*8):0),0)+(S.xpx||0),need=l=>10*(l-1)*(l+10),level=()=>{let l=1;while(l<50&&xp()>=need(l+1))l++;return l};
+const xp=()=>(S.xpf??S.fx*100)+S.p.reduce((s,p)=>s+p.done.length*2+(full(p)?Math.min(160,p.t*8):0),0)+(S.xpx||0),need=l=>20*(l-1)*(l+12),level=()=>{let l=1;while(l<50&&xp()>=need(l+1))l++;return l};
 const BIG={2:'Dress outfit',4:'Hoodie outfit',5:'Cottage upgrade unlocked',6:'Wizard hat',8:'Flower crown',10:'Manor upgrade unlocked',12:'Lanterns on your path',15:'Hero cape',18:'Flower arch',20:'Windmill',25:'Royal crown',30:'Rainbow sky',35:'Balloon',40:'Golden tree',45:'Castle flag',50:'Golden outfit and fireworks'};
 const TITLE=['Seedling','Sprout','Gardener','Farmhand','Farmer','Grower','Rancher','Harvester','Master Farmer','Valley Star','Legend'];
 const reward_of=l=>(BIG[l]?BIG[l]+' + ':'')+(20+l*5)+'g'+(l%5?'':' + title '+TITLE[l/5]);
@@ -537,7 +560,7 @@ else if(style===4){for(let a=7;a<25;a+=4){r('#3f8f35',a,10,4,2);r(a%8===7?'#ff8f
 else{e(O,6,0,20,15);e(hat,7,1,18,13);r('#c43e3c',7,8,18,3);e(O,2,9,28,6);e(hat,3,10,26,4)}}
 const col=k=>SHADES[k][1][S.look[k]||0];
 const folk=[['Ms. Cherry',36,330,'⚗️ chem','#8a2f2f','#f2f2f2','#555'],['Volt',96,350,'🧲 physics','#222','#5bb8e8','#444'],['Pi',156,330,'📐 math','#e8b04a','#8e5bb5','#3f8f35']];
-const SPOT={rug:[190,300,'Rug',['#d8432f','#5bb8e8','#8e5bb5']],wall:[110,20,'Painting',['#74c24a','#f48fb1','#ffd23f']],shelf:[330,110,'Books',['#c4502a','#2f5fa8','#3f8f35']],corner:[214,192,'Plant',['#3f8f35','#f48fb1','#e98a2b']]};
+const SPOT={rug:[190,300,'Rug',['#d8432f','#5bb8e8','#8e5bb5']],wall:[110,20,'Painting',['#74c24a','#f48fb1','#ffd23f']],shelf:[330,110,'Books',['#c4502a','#2f5fa8','#3f8f35']],corner:[214,192,'Plant',['#3f8f35','#f48fb1','#e98a2b']],lights:[150,-38,'Fairy Lights',['#ffe58a','#ff8fb1','#7fe0ff']],desk:[140,214,'Study Desk',['#8a5328','#d8b074','#4a6b82']],record:[402,108,'Record Player',['#c4502a','#2f5fa8','#ffd23f']],firerug:[24,292,'Fireplace Rug',['#b83227','#2e6b57','#6e4c9c']]};
 const plotAt=i=>[108+(i%7)*38,134+Math.floor(i/7)*40];
 scene=function(){dress();X.setTransform(2, 0, 0, 2, 0, 140);X.imageSmoothingEnabled=false;const w=me.x!==me.tx||me.y!==me.ty,step=w?Math.floor(clock/160)%2*2:0;
 if(inside){R(['#8a5a34','#b06a50','#7c5c9c'][S.home],0,-70,480,260);R('#c9924f',0,190,480,210);for(let y=190;y<400;y+=18)R('#0002',0,y,480,2);
@@ -557,7 +580,7 @@ R('#53240c',22,196,14,16);R('#5bb8e8',44,200,12,12);R('#ffd23f',68,194,8,18);
 R('#53240c',14,308,88,84);R('#fff8ea',20,314,76,22);E('#fff',34,316,48,16);R('#c4607c',20,336,76,50);for(let x=24;x<92;x+=18)for(let y=342;y<380;y+=16)R('#ffc2cf',x,y,8,8);
 R('#53240c',350,258,18,20);R('#5bb8e8',353,261,12,14);R('#5bb8e8',366,265,6,5);R('#fff8ea',408,270,10,10);[318,444].forEach(x=>{R('#53240c',x,268,6,26);R('#8a5328',x+18,268,6,26);R('#a86c38',x,270,24,8)});
 R('#8a5328',204,374,72,22);R('#d8b074',208,378,64,14);
-for(const k in SPOT){const[x,y,n,c]=SPOT[k],v=S.deco[k];if(!v){word('+ '+n,x+25,y+20);continue}
+for(const k in SPOT){const[x,y,n,c]=SPOT[k],v=S.deco[k];if(!v){R('#3d1b08',x+16,y+6,18,18);R('#ffd23f',x+18,y+8,14,14);R('#3d1b08',x+24,y+10,2,10);R('#3d1b08',x+20,y+14,10,2);continue}
 if(k==='rug'){}else if(k==='wall'){R('#53240c',x,y,56,42);R(c[v-1],x+4,y+4,48,34)}else if(k==='shelf'){R('#53240c',x,y+30,90,8);for(let i=0;i<9;i++)R(i%2?c[v-1]:'#ffdf9b',x+4+i*9,y+6+(i%3)*3,7,24-(i%3)*3)}else{R('#a0522d',x+8,y+34,28,26);E(c[v-1],x,y,44,40)}}
 R('#53240c',26,134,120,40);R('#a86c38',30,138,112,32);;S.p.filter(full).slice(0,9).forEach((q,i)=>{E('#6fcf5a',33+i*12,139,10,8);R('#233',35+i*12,142,2,2);R('#233',39+i*12,142,2,2);R('#ffd23f',34+i*12,146,8,9);R('#ffd23f',37+i*12,155,2,5)});
 R('#8a5328',330,222,12,16);R('#8a5328',394,222,12,16);R('#53240c',316,166,104,56);R('#5bb8e8',320,170,96,48);Object.keys(S.got).filter(n=>n.startsWith('f:')).forEach((n,i)=>{R(n.includes('Golden')?'#ffd23f':['#e98a2b','#fff','#f48fb1'][i%3],326+(i%4)*22,178+Math.floor(i/4)*18,12,6)});
@@ -1595,7 +1618,7 @@ draw = function() {
 const _preTickSprink = tick;
 tick = function() {
   _preTickSprink();
-  if (S.sprinkler >= 1 && S.plots && S.plots.length) {
+  if (false && S.sprinkler >= 1 && S.plots && S.plots.length) {
     const todayStr = new Date().toDateString();
     let watered = false;
     S.plots.forEach(e => {
@@ -1673,7 +1696,7 @@ scene = function() {
   X.setTransform(2, 0, 0, 2, 0, 140);
   if (inside) {
     word('🍳 Kitchen', 58, 302);
-  } else if (S.sprinkler >= 1) {
+  } else if (false && S.sprinkler >= 1) {
     // Draw a crisp little pixel sprinkler between the plot rows
     R('#53240c', 228, 174, 8, 8);
     R('#5bb8e8', 230, 172, 4, 4);
@@ -1864,5 +1887,440 @@ if(e.target.matches&&e.target.matches('input,select,textarea'))return;
 if(e.code==='Space'){e.preventDefault();if(!e.repeat)$('go').click();return}
 const tab=$('nav').children[+e.key-1];if(tab&&!tab.disabled)tab.click()});
 document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e.target.matches('input,select,textarea')))e.preventDefault()});
+</script>
+<script>
+// =========================================================================
+// MEGA UPGRADE PACK: VFX, Themes & Weather Packs, House Decor,
+// Overworld Decorations, Duck & Bunny, Pet Accessories, Fishing Rods,
+// Per-Plot Fertilizer & Per-Plot Auto-Sprinklers
+// =========================================================================
+(function(){
+  // --- Persistent state defaults ---
+  S.themes = S.themes || [];          // unlocked theme ids
+  S.activeTheme = S.activeTheme || 'default';
+  S.wxPacks = S.wxPacks || [];        // unlocked weather pack ids
+  S.overDeco = S.overDeco || [];      // unlocked overworld decoration ids
+  S.petAcc = S.petAcc || {};          // { Cat: 'none'|'bow'|'hat'|'scarf', Dog: ... }
+  S.rodLv = S.rodLv || 0;             // 0=Basic, 1=Fiberglass, 2=Carbon, 3=Golden
+  S.fertPlots = S.fertPlots || {};    // { [plotIndex]: true }
+  S.sprinkPlots = S.sprinkPlots || {};
+  // One-time refund for legacy global Auto-Sprinkler (450g)
+  if(S.sprinkler >= 1 && !S.sprinkRefunded){
+    S.sprinkRefunded = true;
+    S.spent = Math.max(0, (S.spent || 0) - 450);
+    S.sprinkler = 0;
+    save();
+  }
+// { [plotIndex]: true }
+
+  // --- 1. Visual Effects (NO streak/combo) ---
+  function spawnToast(text, x, y, cls){
+    const el = document.createElement('div');
+    el.className = 'fx-toast' + (cls ? ' ' + cls : '');
+    el.textContent = text;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    document.body.append(el);
+    setTimeout(() => el.remove(), 880);
+  }
+  function spawnCoinBurst(x, y){
+    const cols = ['#ffd23f','#fff8ea','#e98a2b','#ff8fb1'];
+    for(let i=0;i<6;i++){
+      const p = document.createElement('div');
+      p.className = 'fx-confetti';
+      p.style.left = x + 'px'; p.style.top = y + 'px';
+      p.style.background = cols[i % cols.length];
+      p.style.setProperty('--dx', (Math.random()*70 - 35) + 'px');
+      p.style.setProperty('--dy', (-25 - Math.random()*35) + 'px');
+      document.body.append(p);
+      setTimeout(() => p.remove(), 1100);
+    }
+  }
+  function spawnConfetti(){
+    const cols = ['#ffd23f','#ff6b8b','#7fe0ff','#9fd86b','#fff8ea','#b388ff'];
+    for(let i=0;i<26;i++){
+      const p = document.createElement('div');
+      p.className = 'fx-confetti';
+      p.style.left = (window.innerWidth * (0.2 + Math.random()*0.6)) + 'px';
+      p.style.top = (window.innerHeight * 0.25) + 'px';
+      p.style.background = cols[i % cols.length];
+      p.style.setProperty('--dx', (Math.random()*240 - 120) + 'px');
+      p.style.setProperty('--dy', (120 + Math.random()*180) + 'px');
+      document.body.append(p);
+      setTimeout(() => p.remove(), 1150);
+    }
+  }
+  function bossHitFX(dmg){
+    const bc = $('bossC');
+    if(!bc) return;
+    bc.classList.remove('boss-hit'); void bc.offsetWidth; bc.classList.add('boss-hit');
+    const r = bc.getBoundingClientRect();
+    spawnToast('-' + dmg + ' HP', r.left + r.width/2, r.top - 4, 'hp');
+  }
+
+  // Trigger floating +5g/+30g, button bounce, coin burst, & boss hit on checking MCQ/Big quest boxes
+  document.addEventListener('click', function(e){
+    const b = e.target.closest('#mcq button.q, #big button.big');
+    if(!b) return;
+    const wasOn = b.getAttribute('aria-pressed') === 'true';
+    if(wasOn) return; // only pop FX when checking ON
+    const isMcq = b.classList.contains('q');
+    const r = b.getBoundingClientRect();
+    b.classList.remove('q-pop'); void b.offsetWidth; b.classList.add('q-pop');
+    spawnToast(isMcq ? '+5g' : '+30g', r.left + r.width/2, r.top - 6);
+    spawnCoinBurst(r.left + r.width/2, r.top + r.height/2);
+    bossHitFX(isMcq ? 2 : 12);
+    if(typeof sfx === 'function') sfx('coin');
+  }, true);
+
+  // Confetti on boss defeat / daily quest popup
+  const _origPopVfx = pop;
+  pop = function(title, text){
+    if(title && (title.includes('Boss defeated') || title.includes('Daily quest done'))){
+      spawnConfetti();
+    }
+    _origPopVfx(title, text);
+  };
+
+  // --- 2. Themes & Weather Packs Data (Pricier!) ---
+  const THEME_LIST = [
+    { id: 'sakura_night', label: '🌸 Sakura Night', cost: 2800, sky: '#2a1f3d', ground: '#3e2d52', tint: '#ff9fc422' },
+    { id: 'autumn_rain', label: '🍂 Cozy Autumn Rain', cost: 3200, sky: '#5a4332', ground: '#8c6239', tint: '#d9822b22' },
+    { id: 'lantern_fest', label: '🏮 Lantern Festival', cost: 4000, sky: '#1b1d36', ground: '#2e3824', tint: '#ffb34728' }
+  ];
+  const WX_PACKS = [
+    { id: 'fireflies', label: '✨ Fireflies', cost: 1800 },
+    { id: 'goldleaves', label: '🍁 Golden Leaves', cost: 2000 },
+    { id: 'stars', label: '🌠 Shooting Stars', cost: 2500 }
+  ];
+
+  // --- 3. New Overworld Decorations (non-overlapping coordinates) ---
+  const OVER_DECOS = [
+    { id: 'bench', label: 'Wooden Bench', cost: 250 },
+    { id: 'beehive', label: 'Beehive', cost: 350 },
+    { id: 'scarecrow', label: 'Scarecrow', cost: 400 },
+    { id: 'picnic', label: 'Picnic Blanket', cost: 450 },
+    { id: 'firepit', label: 'Campfire Ring', cost: 600 },
+    { id: 'torii', label: 'Tori Gate', cost: 1200 },
+    { id: 'sakura_tree', label: 'Cherry Blossom Tree', cost: 1500 },
+    { id: 'stones', label: 'Stepping Stones', cost: 1800 },
+    { id: 'gazebo', label: 'Gazebo', cost: 2800 }
+  ];
+
+  // --- 4. Tiered Fishing Rods ---
+  const RODS = [
+    { lv: 1, name: 'Fiberglass Rod', cost: 600, casts: 1 },
+    { lv: 2, name: 'Carbon Pro Rod', cost: 1500, casts: 2 },
+    { lv: 3, name: 'Golden Rod', cost: 3500, casts: 3 }
+  ];
+
+  // Add Duck & Bunny sprites to art + Shop items
+  art.Duck = ['..........','..yy......','.yyyyo....','..yyyy....','.wwwwwy...','wwwwwww...','.wwwww....','..o.o.....'];
+  art.Bunny = ['..w..w....','..w..w....','..wwww....','.wkwwkw...','.wwwwww...','..wwww....','.wwwwww...','..w..w....'];
+  if(!items.some(x=>x[0]==='Duck')) items.push(['Duck', 320]);
+  if(!items.some(x=>x[0]==='Bunny')) items.push(['Bunny', 380]);
+
+  // --- 5. Override fish() to respect tiered Fishing Rods ---
+  fish = function(){
+    const key = S.fx + new Date().toDateString();
+    if(!S.fish || S.fish.k !== key) S.fish = { k: key, n: 0 };
+    const maxCasts = 5 + (S.rodLv || 0);
+    if(cast){
+      if(bite){
+        const F = [['Carp',15],['Sardine',10],['Salmon',30],['Catfish',35],['Pufferfish',45],['Koi',60],['Golden fish',200]];
+        const gOdds = S.rodLv >= 3 ? 0.16 : S.rodLv === 2 ? 0.10 : S.rodLv === 1 ? 0.06 : 0.04;
+        const kOdds = S.rodLv >= 2 ? 0.25 : 0.14;
+        const roll = Math.random();
+        const i = roll < gOdds ? 6 : roll < gOdds + kOdds ? 5 : Math.floor(Math.random() * 5);
+        S.got['f:' + F[i][0]] = 1;
+        S.xpx = (S.xpx || 0) + 3;
+        gain(F[i][1]);
+        if(typeof sfx === 'function') sfx('fish');
+        pop('🎣 Caught!', F[i][0] + ': +' + F[i][1] + 'g');
+      }
+      cast = bite = 0; return;
+    }
+    if(S.fish.n >= maxCasts) return pop('🎣', 'No casts left (' + maxCasts + '/' + maxCasts + '). Finish a focus session for more.');
+    S.fish.n++; save();
+    const id = cast = Date.now();
+    setTimeout(() => { if(cast === id){ bite = 1; setTimeout(() => { if(cast === id) cast = bite = 0; }, 1600); } }, 1200 + Math.random() * 2000);
+  };
+
+  // --- 6. Per-plot Fertilizer (200g) & Per-plot Auto-Sprinkler (250g) ---
+  const _origPlotMega = plot;
+  plot = function(k){
+    const e = S.plots[k];
+    if(!e) return;
+    if(!e.c) return _origPlotMega(k);
+    if(grown(e) >= 100) return _origPlotMega(k);
+    const hasF = !!S.fertPlots[k];
+    const hasS = !!S.sprinkPlots[k];
+    const dayStr = new Date().toDateString();
+    const freshW = e.w !== dayStr;
+    const v = grown(e);
+    const bar = '🟩'.repeat(Math.floor(v/10)) + '⬜'.repeat(10-Math.floor(v/10));
+    const opts = [
+      [bar, shut, true],
+      [freshW ? '💧 Water plot' : '💧 Already watered today', () => {
+        if(!freshW) return;
+        e.w = dayStr; e.at -= hasF ? 2.5 : 2; save(); draw(); shut();
+      }, !freshW],
+      [hasF ? '🧪 Fertilizer ✔ (+20% speed)' : '🧪 Buy Fertilizer (this plot) · 200g', () => {
+        mark(); S.spent += 200; S.fertPlots[k] = true; e.at -= 1; save(); draw();
+        if(typeof sfx === 'function') sfx('coin');
+        shut();
+      }, hasF || gold() < 200],
+      [hasS ? '🚿 Auto-Sprinkler ✔ (this plot)' : '🚿 Buy Auto-Sprinkler (this plot) · 250g', () => {
+        mark(); S.spent += 250; S.sprinkPlots[k] = true; e.w = dayStr; save(); draw();
+        if(typeof sfx === 'function') sfx('coin');
+        shut();
+      }, hasS || gold() < 250]
+    ];
+    menu(e.c + ' · ' + v + '%', opts);
+  };
+
+  // Auto-water ONLY plots with their own per-plot sprinkler
+  const _origTickMega = tick;
+  tick = function(){
+    _origTickMega();
+    const todayStr = new Date().toDateString();
+    let changed = false;
+    S.plots.forEach((e, i) => {
+      if(e && e.c && grown(e) < 100 && S.sprinkPlots[i] && e.w !== todayStr){
+        e.w = todayStr;
+        e.at -= S.fertPlots[i] ? 2.5 : 2;
+        changed = true;
+      }
+    });
+    if(changed) save();
+  };
+
+  // --- 7. Theme Switcher & Weather Packs in Settings Modal ---
+  const themeBox = document.createElement('div');
+  themeBox.style.marginTop = '8px';
+  const themeTitle = document.createElement('div');
+  themeTitle.textContent = '🎨 Unlocked Themes';
+  themeTitle.style.fontWeight = '700';
+  themeTitle.style.marginBottom = '4px';
+  const themeRow = document.createElement('div');
+  themeRow.className = 'pills';
+  themeBox.append(themeTitle, themeRow);
+  if(typeof set !== 'undefined' && typeof closeRow !== 'undefined'){
+    set.insertBefore(themeBox, closeRow);
+  }
+  function renderThemeSettings(){
+    themeRow.textContent = '';
+    const defBtn = btn(themeRow, 'Default', () => { S.activeTheme = 'default'; save(); renderThemeSettings(); });
+    defBtn.setAttribute('aria-pressed', S.activeTheme === 'default');
+    THEME_LIST.forEach(t => {
+      if(S.themes.includes(t.id)){
+        const b = btn(themeRow, t.label, () => { S.activeTheme = t.id; save(); renderThemeSettings(); });
+        b.setAttribute('aria-pressed', S.activeTheme === t.id);
+      }
+    });
+    // Also render unlocked weather packs in existing #weather row
+    const wRow = $('weather');
+    if(wRow){
+      WX_PACKS.forEach(wp => {
+        if(S.wxPacks.includes(wp.id) && ![...wRow.children].some(c => c.dataset.wp === wp.id)){
+          const wb = btn(wRow, wp.label, () => {
+            S.wx = wp.id; save();
+            for(const c of wRow.children) c.setAttribute('aria-current', c === wb);
+          });
+          wb.dataset.wp = wp.id;
+          wb.setAttribute('aria-current', S.wx === wp.id);
+        }
+      });
+    }
+  }
+
+  // --- 8. Pet Accessories in Farm tab -> Your pets (NOT on tap!) ---
+  function renderPetAccessories(){
+    const box = $('pets');
+    if(!box) return;
+    box.textContent = '';
+    const owned = PETS.concat(['Duck','Bunny']).filter(n => S.own.includes(n));
+    if(!owned.length){
+      box.textContent = 'Buy a chicken, cat, cow, dog, duck or bunny in the shop.';
+      return;
+    }
+    owned.forEach(n => {
+      const row = document.createElement('div');
+      row.className = 'pet-row';
+      const inp = document.createElement('input');
+      inp.maxLength = 12;
+      inp.value = S.names[n] || '';
+      inp.placeholder = 'Name your ' + n.toLowerCase();
+      inp.onchange = () => { S.names[n] = inp.value; save(); };
+      row.append(inp);
+      if(n === 'Cat' || n === 'Dog'){
+        const sel = document.createElement('select');
+        sel.setAttribute('aria-label', n + ' accessory');
+        [['none','No accessory'],['bow','🎀 Bow'],['hat','🎩 Hat'],['scarf','🧣 Scarf']].forEach(([v,lbl]) => {
+          sel.add(new Option(lbl, v));
+        });
+        sel.value = S.petAcc[n] || 'none';
+        sel.onchange = () => { S.petAcc[n] = sel.value; save(); };
+        row.append(sel);
+      }
+      box.append(row);
+    });
+  }
+
+  // --- 9. Add new sections to Shop (Themes, Weather Packs, Overworld Decos, Rods) ---
+  const _origDrawMega = draw;
+  draw = function(){
+    _origDrawMega();
+    renderPetAccessories();
+    renderThemeSettings();
+    const goods = $('goods');
+    if(!goods) return;
+    // Remove old global Auto-Sprinkler button (we now do per-plot sprinklers!)
+    [...goods.children].forEach(b => {
+      if(b.textContent.includes('Auto-Sprinkler') && !b.textContent.includes('per plot')) b.remove();
+    });
+    // Fishing Rods
+    RODS.forEach(r => {
+      const owned = (S.rodLv || 0) >= r.lv;
+      const b = btn(goods, '🎣 ' + r.name + (owned ? ' ✔' : ' ' + r.cost + 'g'), () => {
+        mark(); S.spent += r.cost; S.rodLv = r.lv; save(); draw();
+        if(typeof sfx === 'function') sfx('level');
+      });
+      b.disabled = owned || gold() < r.cost || (S.rodLv || 0) < r.lv - 1;
+    });
+    // Overworld Decorations
+    OVER_DECOS.forEach(d => {
+      const owned = S.overDeco.includes(d.id);
+      const b = btn(goods, '🏡 ' + d.label + (owned ? ' ✔' : ' ' + d.cost + 'g'), () => {
+        mark(); S.spent += d.cost; S.overDeco.push(d.id); save(); draw();
+        if(typeof sfx === 'function') sfx('coin');
+      });
+      b.disabled = owned || gold() < d.cost;
+    });
+    // Themes
+    THEME_LIST.forEach(t => {
+      const owned = S.themes.includes(t.id);
+      const b = btn(goods, t.label + (owned ? ' ✔' : ' ' + t.cost + 'g'), () => {
+        mark(); S.spent += t.cost; S.themes.push(t.id); S.activeTheme = t.id; save(); draw();
+        if(typeof sfx === 'function') sfx('level');
+      });
+      b.disabled = owned || gold() < t.cost;
+    });
+    // Weather Packs
+    WX_PACKS.forEach(wp => {
+      const owned = S.wxPacks.includes(wp.id);
+      const b = btn(goods, wp.label + (owned ? ' ✔' : ' ' + wp.cost + 'g'), () => {
+        mark(); S.spent += wp.cost; S.wxPacks.push(wp.id); S.wx = wp.id; save(); draw();
+        if(typeof sfx === 'function') sfx('level');
+      });
+      b.disabled = owned || gold() < wp.cost;
+    });
+  };
+
+  // --- 10. Draw all new Overworld Decos, House Decos, Duck, Bunny, Pet Accessories, Theme tint & Weather Packs ---
+  const _origSceneMega = scene;
+  scene = function(){
+    _origSceneMega();
+    X.save();
+    X.setTransform(2, 0, 0, 2, 0, 140);
+
+    // Theme tint overlay
+    const th = THEME_LIST.find(t => t.id === S.activeTheme);
+    if(th && !inside){
+      R(th.tint, 0, -70, 480, 470);
+    }
+
+    if(inside){
+      // 4 New House Decor Slots
+      if(S.deco.lights){
+        const lc = SPOT.lights[3][S.deco.lights - 1];
+        for(let lx=110;lx<=370;lx+=26){
+          R('#3d1b08', lx, -50, 2, 8);
+          E(lc, lx-3, -44, 8, 8);
+        }
+      }
+      if(S.deco.desk){
+        const dc = SPOT.desk[3][S.deco.desk - 1];
+        R('#3d1b08', 132, 214, 56, 26); R(dc, 134, 216, 52, 22);
+        R('#a9adb8', 148, 200, 22, 16); R('#7fe0ff', 150, 202, 18, 12);
+      }
+      if(S.deco.record){
+        const rc = SPOT.record[3][S.deco.record - 1];
+        R('#53240c', 396, 118, 34, 18); R(rc, 398, 112, 30, 12);
+        E('#222', 402, 114, 10, 10);
+      }
+      if(S.deco.firerug){
+        const fc = SPOT.firerug[3][S.deco.firerug - 1];
+        R(fc, 18, 290, 82, 16); R('#fff5', 24, 294, 70, 8);
+      }
+    } else {
+      // Per-plot Fertilizer sparkle & Auto-Sprinkler icon
+      S.plots.forEach((p, i) => {
+        const [px, py] = plotAt(i);
+        if(S.fertPlots[i]){
+          R('#ffd23f', px+2, py+2, 3, 3);
+        }
+        if(S.sprinkPlots[i]){
+          R('#53240c', px+28, py+20, 6, 6);
+          R('#5bb8e8', px+29, py+19, 4, 4);
+        }
+      });
+      // New Overworld Decorations (carefully placed so nothing overlaps!)
+      if(S.overDeco.includes('bench')){ R('#6e3a12', 302, 286, 32, 8); R('#3d1b08', 304, 294, 4, 6); R('#3d1b08', 328, 294, 4, 6); }
+      if(S.overDeco.includes('beehive')){ R('#d99a1b', 432, 118, 16, 18); R('#3d1b08', 436, 126, 8, 6); }
+      if(S.overDeco.includes('scarecrow')){ R('#6e3a12', 84, 160, 4, 28); R('#d8432f', 78, 166, 16, 10); E('#ffd23f', 81, 152, 10, 10); }
+      if(S.overDeco.includes('picnic')){ R('#d8432f', 120, 320, 44, 28); R('#fff8ea', 128, 320, 8, 28); R('#fff8ea', 148, 320, 8, 28); }
+      if(S.overDeco.includes('firepit')){ E('#6f7580', 196, 318, 26, 18); R('#e98a2b', 204, 320, 10, 10); R('#ffd23f', 207, 322, 4, 6); }
+      if(S.overDeco.includes('torii')){ R('#c84b31', 168, 224, 6, 32); R('#c84b31', 204, 224, 6, 32); R('#c84b31', 162, 218, 54, 6); R('#3d1b08', 160, 214, 58, 4); }
+      if(S.overDeco.includes('sakura_tree')){ tree(402, 140, '#ff9fc4'); }
+      if(S.overDeco.includes('stones')){ [[310,330],[324,336],[338,342]].forEach(([sx,sy])=>E('#a9adb8',sx,sy,10,6)); }
+      if(S.overDeco.includes('gazebo')){ R('#fff8ea', 240, 108, 44, 36); R('#d8432f', 234, 96, 56, 14); R('#6e3a12', 242, 114, 4, 30); R('#6e3a12', 278, 114, 4, 30); }
+
+      // Duck in pond
+      if(S.own.includes('Duck')){
+        const dx = 378 + (S.still ? 0 : Math.round(Math.sin(clock / 900) * 18));
+        sprite(X, 'Duck', dx, 316, 2);
+      }
+      // Bunny hopping by plots
+      if(S.own.includes('Bunny')){
+        const bx = 94 + (S.still ? 0 : Math.round(Math.sin(clock / 700) * 8));
+        const by = 216 - (S.still ? 0 : Math.abs(Math.round(Math.sin(clock / 350) * 4)));
+        sprite(X, 'Bunny', bx, by, 2);
+      }
+      // Pet accessories drawn on top of Cat/Dog
+      ['Cat','Dog'].filter(n => S.own.includes(n)).forEach(n => {
+        const acc = S.petAcc[n];
+        if(!acc || acc === 'none' || !pets[n]) return;
+        const [px, py] = pets[n];
+        if(acc === 'bow'){ R('#ff6b8b', Math.round(px)+10, Math.round(py)+1, 6, 4); }
+        else if(acc === 'hat'){ R('#3d1b08', Math.round(px)+8, Math.round(py)-4, 10, 5); R('#ffd23f', Math.round(px)+8, Math.round(py), 10, 2); }
+        else if(acc === 'scarf'){ R('#d8432f', Math.round(px)+8, Math.round(py)+14, 10, 4); }
+      });
+
+      // Weather Packs rendering
+      if(S.wx === 'fireflies'){
+        for(let i=0;i<18;i++){
+          const fx = (i*73 + (S.still?0:Math.sin(clock/800+i)*18)) % 470;
+          const fy = 80 + (i*41 + (S.still?0:Math.cos(clock/900+i)*12)) % 280;
+          if(S.still || Math.sin(clock/300+i) > 0) E('#ffe58aaa', fx, fy, 5, 5);
+        }
+      } else if(S.wx === 'goldleaves'){
+        for(let i=0;i<40;i++){
+          const y = (i*53 + (S.still?0:clock*0.05)) % 400;
+          const x = (i*61 + Math.sin(y/28+i)*16 + 480) % 480;
+          R(i%2?'#ffd23f':'#e98a2b', x, y, 4, 4);
+        }
+      } else if(S.wx === 'stars'){
+        for(let i=0;i<6;i++){
+          const t = (clock*0.25 + i*190) % 520;
+          R('#fff8ea', t, -60 + i*14 + t*0.18, 12, 2);
+        }
+      }
+    }
+    X.restore();
+  };
+
+  draw();
+})();
 </script>
 </body></html>
