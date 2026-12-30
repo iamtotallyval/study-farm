@@ -279,9 +279,9 @@ h2{margin:8px 0;font-size:1.2rem}
 #quests.sheet .big{margin:0}
 
 body.focusing main>div:last-child>:not(#quests),
-body.focusing #quests:not(.sheet),
 body.focusing #gift,
 body.focusing #stop{display:none!important}
+body.focusing #quests:not(.sheet){display:block!important}
 body.focusing #clock{font-size:3.5rem}
 #mine{display:none}
 body.focusing #mine{display:inline-block}
@@ -425,8 +425,8 @@ goals().forEach(([n,v,t,g])=>{const d=document.createElement('div');d.textConten
 PETS.filter(n=>S.own.includes(n)).forEach(n=>{const l=document.createElement('label'),i=document.createElement('input');l.textContent=n;i.maxLength=12;i.value=S.names[n]||'';i.placeholder='Name your '+n.toLowerCase();i.onchange=()=>{S.names[n]=i.value;save()};l.append(i);$('pets').append(l)});
 if(!$('pets').children.length)$('pets').textContent='Buy a chicken, cat, cow or dog in the shop.';
 $('me').value=S.me;$('undo').disabled=!past.length;
-S.p.forEach((q,i)=>{const b=btn($('tabs'),q.k+' '+q.name,()=>{S.cur=i;save();draw()}),s=document.createElement('small');s.textContent=full(q)?'✅ Complete':points(q)+'%';b.append(s);b.setAttribute('aria-current',i===S.cur);
-const row=document.createElement('div');row.textContent=(full(q)?'🌾 ':q.done.length?'🌱 ':'🟫 ')+q.name+' · '+points(q)+'%';$('fields').append(row)});
+S.p.forEach((q,i)=>{const b=btn($('tabs'),q.k+' '+q.name,()=>{S.cur=i;save();draw()}),s=document.createElement('small');s.textContent=full(q)?'✅ Complete':points(q)+'%';b.append(s);b.setAttribute('aria-current',i===S.cur)});
+S.plots.forEach((e,i)=>{const row=document.createElement('div');row.textContent=e&&e.c?(grown(e)>=100?'🌾 ':'🌱 ')+'Plot '+(i+1)+': '+e.c+' · '+grown(e)+'%':'🟫 Plot '+(i+1)+': Empty';$('fields').append(row)});
 $('name').value=p.name;$('m').value=p.m;$('t').value=p.t;$('fill').style.width=points(p)+'%';$('count').textContent=points(p)+'% · '+p.done.length+' of '+p.t+' ticked';
 for(let n=1;n<=p.t;n++){const on=p.done.includes(n),mc=n<=p.m;
 const b=btn($(mc?'mcq':'big'),mc?(on?'✔':n):(on?'✅':'⬜')+' Question '+n,()=>{mark();p.done=on?p.done.filter(x=>x!==n):[...p.done,n];S.ticks+=on?-1:1;
@@ -1914,7 +1914,7 @@ const hid=btn($('addC').parentNode,'',()=>{S.showHidden=!S.showHidden;save();dra
 $('del').onclick=()=>{const q=S.p[S.cur];if(!q.hidden&&S.p.filter(vis).length<2)return;mark();q.hidden=!q.hidden;if(q.hidden)S.cur=S.p.findIndex(vis);save();draw()};
 btn($('save').parentNode,'♻️ Restore last-opened copy',()=>{const b=load('farm_auto');if(!b)return pop('Auto backup','Nothing saved yet.');menu('Go back to '+b.at+'?',[['Yes, restore',()=>{put('farm',b.farm);put('len',b.len);put('season',b.season);location.reload()}]])});
 const draw3=draw;draw=function(){if(!S.p[S.cur]||(S.p[S.cur].hidden&&!S.showHidden))S.cur=Math.max(0,S.p.findIndex(vis));draw3();
-S.p.forEach((q,i)=>{const t=$('tabs').children[i],f=$('fields').children[i];if(t){t.hidden=t.hidden===true||(!!q.hidden&&!S.showHidden);if(q.hidden)t.style.opacity=.5}if(f)f.hidden=!!q.hidden});
+S.p.forEach((q,i)=>{const t=$('tabs').children[i];if(t){t.hidden=t.hidden===true||(!!q.hidden&&!S.showHidden);if(q.hidden)t.style.opacity=.5}});
 const n=S.p.filter(q=>q.hidden).length;hid.textContent=(S.showHidden?'Hide hidden':'👁 Hidden ('+n+')');hid.hidden=!n;$('del').textContent=S.p[S.cur].hidden?'Unhide quest':'Hide quest';
 const c=S.plots.filter(ripe).length+ready().length;all.textContent='🧺 Collect all'+(c?' ('+c+')':'')};
 seed();draw();
