@@ -392,7 +392,25 @@ const earned=()=>S.bonus+S.p.reduce((s,q)=>s+q.done.reduce((x,n)=>x+(n<=q.m?5:30
 const gold=()=>Math.max(0,earned()-(S.spent||0)-items.reduce((s,x)=>s+(S.own.includes(x[0])?x[1]:0),0));
 // original pixel sprites
 const C={k:'#3a2116',w:'#fff8ea',r:'#d8432f',y:'#ffd23f',o:'#e98a2b',g:'#3f8f35',l:'#74c24a',b:'#8a5328',s:'#a9adb8',u:'#5bb8e8',p:'#f48fb1'};
-const CROPS={Carrot:['#e98a2b',10,30,4],Strawberry:['#d8432f',20,60,8],Corn:['#ffd23f',30,90,12],Tomato:['#ff6347',40,120,16],Pumpkin:['#d96c12',60,200,25],Potato:['#c9a066',15,40,6],Blueberry:['#5566d8',25,75,10],Watermelon:['#2f9e44',50,160,20],Sunflower:['#ffcc00',20,55,8],Eggplant:['#7b3fa0',35,100,14],Cauliflower:['#f4f0d8',45,140,18],Radish:['#e8457a',10,35,5],Lettuce:['#b5f584',15,45,7],Wheat:['#e8b04a',20,50,9],Chili:['#c81e1e',35,95,13],Grapes:['#8e44ad',50,150,19],Pineapple:['#ffb000',60,190,24]};
+const CROPS={
+  Carrot:['#e98a2b',10,30,12],
+  Radish:['#e8457a',10,35,14],
+  Potato:['#c9a066',15,40,18],
+  Lettuce:['#b5f584',15,45,20],
+  Sunflower:['#ffcc00',20,55,24],
+  Wheat:['#e8b04a',20,50,26],
+  Strawberry:['#d8432f',20,60,28],
+  Blueberry:['#5566d8',25,75,32],
+  Corn:['#ffd23f',30,90,38],
+  Chili:['#c81e1e',35,95,42],
+  Eggplant:['#7b3fa0',35,100,45],
+  Tomato:['#ff6347',40,120,52],
+  Cauliflower:['#f4f0d8',45,140,60],
+  Grapes:['#8e44ad',50,150,66],
+  Watermelon:['#2f9e44',50,160,72],
+  Pineapple:['#ffb000',60,190,85],
+  Pumpkin:['#d96c12',60,200,95]
+};
 function crop(g,n,x,y,v){const R=(c,a,b,w,z)=>{g.fillStyle=c;g.fillRect(x+a,y+b,w,z)},c=CROPS[n][0];
 for(const d of[3,12]){if(v<34){R('#3f8f35',d+2,6,1,4);R('#74c24a',d+1,6,3,1);continue}
 R('#3f8f35',d+2,3,2,8);R('#74c24a',d,5,6,3);if(v<67)continue;
@@ -537,7 +555,6 @@ const pets={Cat:[200,250],Dog:[290,250]},tree=(x,y,c)=>{R('#6b3f1f',x+12,y+30,7,
 const sky=()=>{const h=new Date().getHours()+new Date().getMinutes()/60,night=h<6||h>=19,dusk=(h>=17&&h<19)||(h>=6&&h<8);
 R(night?'#202a5c':dusk?'#f7a26b':'#9bd9f5',0,-70,480,70);const f=night?((h+5)%24)/11:(h-6)/13,x=20+f*420,y=-36-Math.sin(f*Math.PI)*24;
 E(night?'#fff8ea':'#ffd23f',x,y,24,24);if(night){E('#202a5c',x+8,y-3,20,20);for(let i=0;i<30;i++){const z=(Math.sin(clock/600+i*7)>.3||S.still)?3:1;R('#fff',(i*197+i*i*31)%480,-68+(i*i*17+i*11)%52,z,z)}}else for(let i=0;i<3;i++){const a=(i*170+(S.still?0:clock*.006))%540-60;E('#fffc',a,-62+i*9,48,14);E('#fffc',a+12,-70+i*9,26,18)}};
-Object.assign(CROPS,{Potato:['#c9a066',15,40,6],Blueberry:['#5566d8',25,75,10],Watermelon:['#2f9e44',50,160,20],Sunflower:['#ffcc00',20,55,8],Eggplant:['#7b3fa0',35,100,14],Cauliflower:['#f4f0d8',45,140,18]});
 art.Sheep=['..........','..wwwww...','.wwwwwwkk.','wwwwwwwkk.','wwwwwwww..','.wwwwww...','..k..k....','..k..k....'];items.push(['Sheep',700]);
 S.deco=S.deco||{};S.got=S.got||{};S.made=S.made||{};S.home=S.home||0;S.fx=S.fx||0;
 items.splice(items.findIndex(x=>x[0]==='Cottage'),1);
@@ -912,7 +929,13 @@ const RELICS = [
   ['Moonstone', 'Smooth pale gem that hums softly at dusk.'],
   ['Golden Gear', 'A mysterious relic from an old farm clock.'],
   ['Starfish Charm', 'Washed up near the pond after a lucky session.'],
-  ['Ruby Pebble', 'Tiny crimson gem sparkling in the soil.']
+  ['Ruby Pebble', 'Tiny crimson gem sparkling in the soil.'],
+  ['Emerald Beetle', 'Iridescent stone beetle carved by ancient farmers.'],
+  ['Obsidian Feather', 'Glass-black plume that feels warm to the touch.'],
+  ['Dragon Scale', 'A glittering relic left behind by a defeated boss.'],
+  ['Sun Dial Coin', 'Worn bronze coin etched with a tiny rising sun.'],
+  ['Crystal Acorn', 'A translucent seed that never sprouts.'],
+  ['Ancient Compass', 'Its needle always points toward the study desk.']
 ];
 function dropLoot(chance=0.35){
   if(Math.random()>chance)return null;
