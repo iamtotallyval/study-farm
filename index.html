@@ -2396,15 +2396,16 @@ const HW_MOBS=[['Cave Bat',['..........','k........k','kk.k..k.kk','kkkkkkkkkk',
 const PAPER_MOBS=[['Pumpkin Imp',['....gg....','...g......','..oooooo..','.oykooyko.','.oooooooo.','.okykykyo.','..okkkko..','...o..o...']],
 ['Web Spider',['....ss....','k...ss...k','.k.kkkk.k.','..kkkkkk..','kkkrkkrkkk','..kkkkkk..','.k.kwwk.k.','k........k']],
 ['Tiny Dragon',['.y....y...','.gggggg...','.gkggkg...','.gggggg.ll','..gyyg.lll','.ggyyggll.','g.gyyg.g..','..g..g....']]];
-const mobOf=o=>{if(o.mob===undefined){o.mob=Math.floor(Math.random()*3);save()}return o.mob};
+const ALL_MOBS=[['Acid Slime',BOSS_ART[0]],['Volt Golem',BOSS_ART[1]],['Number Spirit',BOSS_ART[2]],...HW_MOBS,...PAPER_MOBS];
+const mobOf=o=>{if(o.mob9===undefined){o.mob9=Math.floor(Math.random()*ALL_MOBS.length);save()}return ALL_MOBS[o.mob9]};
 const hwHp=k=>Math.round(100-k.done.length/k.t*100);
 function paintMob(c,mob,hp){const g=c.getContext('2d');g.clearRect(0,0,10,10);
 if(hp<=0){g.fillStyle='#ffd23f';g.fillRect(3,2,4,4);g.fillRect(4,6,2,2);g.fillRect(2,8,6,1);return}
 mob[1].forEach((row,j)=>[...row].forEach((ch,i)=>{if(C[ch]){g.fillStyle=C[ch];g.fillRect(i,j+1,1,1)}}))}
 const mobCanvas=(mob,hp,size)=>{const c=document.createElement('canvas');c.width=c.height=10;c.style.cssText='width:'+size+'px;height:'+size+'px;flex-shrink:0';paintMob(c,mob,hp);return c};
-drawBossSprite=function(p){const m=PAPER_MOBS[mobOf(p)],hp=100-points(p);paintMob($('bossC'),m,hp);$('bossName').textContent=(hp<=0?'Defeated! ':'')+m[0];$('bossHp').textContent=hp<=0?'🏆 0% HP':'HP '+hp+'%'};
+drawBossSprite=function(p){const m=mobOf(p),hp=100-points(p);paintMob($('bossC'),m,hp);$('bossName').textContent=(hp<=0?'Defeated! ':'')+m[0];$('bossHp').textContent=hp<=0?'🏆 0% HP':'HP '+hp+'%'};
 const drawMobs=draw;draw=function(){drawMobs();const rows=[...$('hw').children].filter(e=>e.className==='row');
-S.hw.forEach((k,i)=>{const m=HW_MOBS[mobOf(k)],hp=hwHp(k),b=rows[i]&&rows[i].querySelector('button');if(!b)return;
+S.hw.forEach((k,i)=>{const m=mobOf(k),hp=hwHp(k),b=rows[i]&&rows[i].querySelector('button');if(!b)return;
 const icon=mobCanvas(m,hp,24);icon.style.cssText+=';display:inline-block;vertical-align:middle;margin-right:6px';b.prepend(icon);
 if(S.open!==k.id)return;const box=document.createElement('div'),info=document.createElement('div');box.id='hwBox';info.textContent=(hp<=0?'Defeated! ':'')+m[0]+' · HP '+hp+'%';
 const c=mobCanvas(m,hp,44);c.id='hwMob';box.append(c,info);rows[i].after(box)})};
