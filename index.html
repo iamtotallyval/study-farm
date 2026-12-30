@@ -350,7 +350,7 @@ body.focusing #over{font-size:1.75rem}
 </section>
 <section id="farm" hidden><div class="box"><h2>Your farmer</h2><input id="me" maxlength="12" aria-label="Farmer name"><h2>Your pets</h2><div id="pets"></div><h2>Backup</h2><div class="row"><button id="save">Save backup</button><button id="load">Restore</button><input type="file" id="file" accept=".json,application/json" hidden></div><p id="note"></p><h2>Your fields</h2><div id="fields"></div></div></section>
 <section id="shop" hidden><div class="box"><h2>General store</h2><div class="cards" id="goods"></div></div></section>
-<section id="coll" hidden><div class="box"><h2>🐟 Fish collection</h2><div class="coll-grid" id="collFish"></div><h2>🥕 Harvested crops</h2><div class="coll-grid" id="collCrops"></div><h2>🏠 Decor unlocked</h2><div class="coll-grid" id="collDeco"></div><h2>💎 Relics & Fossils</h2><div class="coll-grid" id="collRelics"></div></div></section>
+<section id="coll" hidden><div class="box"><h2>🐟 Fish collection</h2><div class="coll-grid" id="collFish"></div><h2>🥕 Harvested crops</h2><div class="coll-grid" id="collCrops"></div><h2>🏠 Decor unlocked</h2><div class="coll-grid" id="collDeco"></div><h2>💎 Relics & Fossils</h2><div class="coll-grid" id="collRelics"></div><h2>👾 Boss Bestiary</h2><div class="coll-grid" id="collBestiary"></div></div></section>
 </div>
 </main>
 <div id="menu"><div class="box"><h2 id="mtitle"></h2><div id="opts"></div></div></div>
@@ -367,7 +367,7 @@ S.p.forEach((q,i)=>{q.k=q.k||(i<5?'⚗️':'🧲');q.id=q.id||'q'+i+Date.now()})
 if(!S.price2){const up={Cat:200,Cow:400,Dog:250,Sheep:300,Duck:180,Bunny:220};for(const n in up)if((S.own||[]).includes(n))S.spent=(S.spent||0)-up[n];S.price2=1}
 S.love=S.love||{};S.petted=S.petted||{};
 const penPrice=(n,v)=>(S.love[n]||0)>=3?Math.round(v*1.25):v,label=n=>(S.names[n]||n)+((S.love[n]||0)>=5?' ♥':'');
-const canPet=n=>S.own.includes(n)&&(S.fx||0)>(S.petted[n]||0);
+const canPet=n=>S.own.includes(n)&&(S.petted[n]===undefined||(S.fx||0)>S.petted[n]);
 S.me=S.me||'Farmer';S.names=S.names||{};S.wx=S.wx||'off';
 function today(){const d=new Date().toDateString();if(!S.day||S.day.d!==d)S.day={d,m:[],b:[],f:0,paid:[]};return S.day}
 const goals=()=>{const d=today(),n=d.m.length+d.b.length;return[['Tick 10 questions',n,10,40],['Tick 20 questions',n,20,60],['Do 2 focus sessions',d.f,2,40]]};
@@ -465,7 +465,7 @@ $('name').value=p.name;$('m').value=p.m;$('t').value=p.t;$('fill').style.width=p
 for(let n=1;n<=p.t;n++){const on=p.done.includes(n),mc=n<=p.m;
 const b=btn($(mc?'mcq':'big'),mc?(on?'✔':n):(on?'✅':'⬜')+' Question '+n,()=>{mark();p.done=on?p.done.filter(x=>x!==n):[...p.done,n];S.ticks+=on?-1:1;
 const d=today(),list=mc?d.m:d.b,key=p.id+':'+n,at=list.indexOf(key);if(!on&&at<0)list.push(key);if(on&&at>=0)list.splice(at,1);
-if(!on)reward();S.last='p';save();draw();if(!on){sparks=3;if(full(p)){p.doneAt=new Date().toLocaleDateString();pop('👾 Boss defeated!',p.name+' complete. Trophy added, +100g!')}}});
+if(!on)reward();S.last='p';if(!on){const pct=points(p);p.ms=p.ms||[];[25,50,75].forEach(th=>{if(pct>=th&&!p.ms.includes(th)){p.ms.push(th);if(Math.random()<0.2){const l=typeof dropLoot==='function'&&Math.random()<0.4?dropLoot(1.0):null;if(l){if(l.includes('dupe'))S.bonus+=20;if(typeof addFloat==='function')addFloat('✨ Lucky Insight! '+l,240,140,'#ffd23f')}else{S.bonus+=25;if(typeof addFloat==='function')addFloat('✨ Lucky Insight! +25g',240,140,'#ffd23f')}if(typeof sfx==='function')sfx('level')}}});if(full(p)&&typeof mobOf==='function'){S.bestiary=S.bestiary||{};const bm=mobOf(p);S.bestiary[bm[0]]=(S.bestiary[bm[0]]||0)+1}}save();draw();if(!on){sparks=3;if(full(p)){p.doneAt=new Date().toLocaleDateString();pop('👾 Boss defeated!',p.name+' complete. Trophy added, +100g!')}}});
 b.className=mc?'q':'big';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label','Question '+n)}
 items.forEach(([n,cost])=>{const own=S.own.includes(n),b=btn($('goods'),n+(own?' ✔':' '+cost+'g'),()=>{mark();S.own.push(n);save();draw();sparks=5});
 const c=document.createElement('canvas');c.width=c.height=10;sprite(c.getContext('2d'),n,0,1);b.prepend(c);b.disabled=own||gold()<cost});
@@ -499,10 +499,10 @@ let L=load('len')||[25,5];
 const len=r=>L[r?1:0]*60000;
 let T=load('pomo')||{rest:false,end:0,left:len(false)};
 function tick(){
-if(T.end){T.left=T.end-Date.now();if(T.left<=0){if(!T.rest){S.gifts++;today().f++;if(today().f===2)S.chest=(S.chest||0)+1;S.grow=(S.grow??S.ticks)+L[0]/2.5;S.xpf=(S.xpf??(S.fx||0)*100)+L[0]*4;S.fx=(S.fx||0)+1;past=[];if(typeof sessionStart==='function')sessionStart();reward();save();if(typeof sessionDone==='function')setTimeout(sessionDone)}T={rest:!T.rest,end:0,left:len(!T.rest)};put('pomo',T);draw()}}
-const s=Math.ceil(T.left/1000);$('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-$('mode').textContent=T.rest?'Break':'Focus';$('go').textContent=T.end?'Pause':'Start'}
-$('go').onclick=()=>{T.end=T.end?0:Date.now()+T.left;put('pomo',T);tick()};
+if(T.end){T.left=T.end-Date.now();if(T.left<=0){const wasRest=T.rest;if(typeof sfx==='function')sfx('bell');try{if('Notification' in window&&Notification.permission==='granted')new Notification(wasRest?'⏰ Break over!':'🌟 Focus complete!',{body:wasRest?'Ready for your next focus session.':'Time for a cozy break!'})}catch(e){}if(!wasRest){const mult=Math.max(1,Math.round(L[0]/25)),d=today(),prevF=d.f;S.gifts+=mult;d.f+=mult;if(prevF<2&&d.f>=2)S.chest=(S.chest||0)+1;S.grow=(S.grow??S.ticks)+L[0]/2.5;S.xpf=(S.xpf??(S.fx||0)*100)+L[0]*4;S.lastMult=mult;S.fx=(S.fx||0)+mult;past=[];if(typeof sessionStart==='function')sessionStart();reward();save();if(typeof sessionDone==='function')setTimeout(sessionDone)}T={rest:!wasRest,end:0,left:len(!wasRest)};put('pomo',T);draw()}}
+const s=Math.max(0,Math.ceil(T.left/1000)),mm=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'),lbl=T.rest?'Break':'Focus';$('clock').textContent=mm;
+$('mode').textContent=lbl;$('go').textContent=T.end?'Pause':'Start';document.title=T.end?mm+' · '+lbl+' — Study Farm':'Study Farm'}
+$('go').onclick=()=>{try{if(!T.end&&'Notification' in window&&Notification.permission==='default'&&typeof Notification.requestPermission==='function')Promise.resolve(Notification.requestPermission()).catch(()=>{})}catch(e){}T.end=T.end?0:Date.now()+T.left;put('pomo',T);tick()};
 $('stop').onclick=()=>{T={rest:false,end:0,left:len(false)};put('pomo',T);tick()};
 $('gift').onclick=()=>{if(!S.gifts)return;const n=20+10*Math.floor(Math.random()*7);past=[];S.gifts--;S.bonus+=n;save();draw();pop('🎁 Mystery gift!','You found '+n+'g.')};
 $('fl').value=L[0];$('bl').value=L[1];
@@ -569,7 +569,7 @@ else if(style===4){for(let a=7;a<25;a+=4){r('#3f8f35',a,10,4,2);r(a%8===7?'#ff8f
 else{e(O,6,0,20,15);e(hat,7,1,18,13);r('#c43e3c',7,8,18,3);e(O,2,9,28,6);e(hat,3,10,26,4)}}
 const col=k=>SHADES[k][1][S.look[k]||0];
 const folk=[['Ms. Cherry',36,330,'⚗️ chem','#8a2f2f','#f2f2f2','#555'],['Volt',96,350,'🧲 physics','#222','#5bb8e8','#444'],['Pi',156,330,'📐 math','#e8b04a','#8e5bb5','#3f8f35']];
-const SPOT={rug:[190,300,'Rug',['#d8432f','#5bb8e8','#8e5bb5']],wall:[110,20,'Painting',['#74c24a','#f48fb1','#ffd23f']],shelf:[330,110,'Books',['#c4502a','#2f5fa8','#3f8f35']],corner:[214,192,'Plant',['#3f8f35','#f48fb1','#e98a2b']],lights:[150,-38,'Fairy Lights',['#ffe58a','#ff8fb1','#7fe0ff']],desk:[140,214,'Study Desk',['#8a5328','#d8b074','#4a6b82']],record:[402,108,'Record Player',['#c4502a','#2f5fa8','#ffd23f']],firerug:[24,292,'Fireplace Rug',['#b83227','#2e6b57','#6e4c9c']]};
+const SPOT={rug:[190,300,'Rug',['#d8432f','#5bb8e8','#8e5bb5']],wall:[110,20,'Painting',['#74c24a','#f48fb1','#ffd23f']],shelf:[330,110,'Books',['#c4502a','#2f5fa8','#3f8f35']],corner:[214,192,'Plant',['#3f8f35','#f48fb1','#e98a2b']],lights:[150,-38,'Fairy Lights',['#ffe58a','#ff8fb1','#7fe0ff']],desk:[140,214,'Study Desk',['#8a5328','#d8b074','#4a6b82']],record:[402,108,'Record Player',['#c4502a','#2f5fa8','#ffd23f']],firerug:[108,256,'Fireplace Rug',['#b83227','#2e6b57','#6e4c9c']]};
 const plotAt=i=>[108+(i%7)*38,134+Math.floor(i/7)*40];
 scene=function(){dress();X.setTransform(2, 0, 0, 2, 0, 140);X.imageSmoothingEnabled=false;const w=me.x!==me.tx||me.y!==me.ty,step=w?Math.floor(clock/160)%2*2:0;
 if(inside){R(['#8a5a34','#b06a50','#7c5c9c'][S.home],0,-70,480,260);R('#c9924f',0,190,480,210);for(let y=190;y<400;y+=18)R('#0002',0,y,480,2);
@@ -648,7 +648,7 @@ G.onclick=e=>{if(pressed){pressed=false;return}
 const r=G.getBoundingClientRect(),s=Math.min(r.width/480,r.height/470),x=(e.clientX-r.left-(r.width-480*s)/2)/s,y=(e.clientY-r.top-(r.height-470*s)/2)/s-70,near=(a,b,c,d)=>x>=a&&x<=a+c&&y>=b&&y<=b+d;
 if(focusing())return open('quests');
 if(inside){if(y>355&&x>165&&x<315)return walk(240,380,()=>{inside=false;me.x=me.tx=55;me.y=me.ty=90});
-for(const k in SPOT){const[a,b]=SPOT[k];if(near(a-10,b-10,90,70))return walk(a+25,Math.max(b+90,240),()=>spot(k))}return walk(x,Math.max(y,220))}
+for(const k in SPOT){const[a,b]=SPOT[k];if(k==='firerug'?near(106,252,60,34):near(a-10,b-10,90,70))return walk(a+25,Math.max(b+90,240),()=>spot(k))}return walk(x,Math.max(y,220))}
 if(near(10,12,140,110))return walk(70,150,house);
 if(near(330,20,140,110))return walk(304,150,pen);
 if(near(340,290,130,100))return walk(330,350,fish);
@@ -775,6 +775,19 @@ G.onclick=function(e){
         if(Math.abs(x-(ax+12))<22&&Math.abs(y-(ay+12))<22){
           addFloat('♥',ax+14,ay-4,'#ff6b8b');bounceScene();if(canPet(n)){petOne(n);draw()}return;
         }
+      }
+    }
+    // Direct tap on Duck (in pond) or Bunny (by plots)
+    if(S.own.includes('Duck')){
+      const dx=378+(S.still?0:Math.round(Math.sin(clock/900)*18)),dy=316;
+      if(Math.abs(x-(dx+10))<18&&Math.abs(y-(dy+10))<18){
+        addFloat('♥',dx+10,dy-4,'#ff6b8b');bounceScene();if(canPet('Duck')){petOne('Duck');draw()}return;
+      }
+    }
+    if(S.own.includes('Bunny')){
+      const bx=94+(S.still?0:Math.round(Math.sin(clock/700)*8)),by=216-(S.still?0:Math.abs(Math.round(Math.sin(clock/350)*4)));
+      if(Math.abs(x-(bx+10))<18&&Math.abs(y-(by+10))<18){
+        addFloat('♥',bx+10,by-4,'#ff6b8b');bounceScene();if(canPet('Bunny')){petOne('Bunny');draw()}return;
       }
     }
     // Direct tap on Chicken, Cow, Sheep in pen
@@ -912,10 +925,13 @@ function dropLoot(chance=0.35){
 }
 const _preSessDone=sessionDone;
 sessionDone=function(){
-  const loot=dropLoot(0.4);
-  if(loot){
-    if(loot.includes('dupe'))S.bonus+=20;
-    queue.push(loot);
+  const rolls=Math.max(1,Math.round(L[0]/25));
+  for(let i=0;i<rolls;i++){
+    const loot=dropLoot(0.4);
+    if(loot){
+      if(loot.includes('dupe'))S.bonus+=20;
+      queue.push(loot);
+    }
   }
   _preSessDone();
 };
@@ -936,6 +952,21 @@ renderCollection=function(){
     }
     box.append(d);
   });
+  const best=$('collBestiary');
+  if(best&&typeof ALL_MOBS!=='undefined'&&typeof mobCanvas==='function'){
+    best.textContent='';
+    S.bestiary=S.bestiary||{};
+    ALL_MOBS.forEach(m=>{
+      const cnt=S.bestiary[m[0]]||0;
+      const d=document.createElement('div');
+      d.className='coll-item '+(cnt>0?'got':'locked');
+      d.style.cssText='display:flex;align-items:center;gap:6px;justify-content:center';
+      const icon=mobCanvas(m,100,20);
+      if(!cnt)icon.style.filter='brightness(0) opacity(0.35)';
+      d.append(icon,document.createTextNode(m[0]+(cnt?' ×'+cnt:'')));
+      best.append(d);
+    });
+  }
 };
 
 // 2. Paper Boss Pixel Sprites
@@ -1099,6 +1130,7 @@ function sfx(type) {
     else if (type === 'pop') tone(440, 740, 0.09, 'triangle', 0.07);
     else if (type === 'level') { [523, 659, 784, 1046].forEach((f, i) => tone(f, null, 0.14, 'square', 0.05, i * 0.09)); }
     else if (type === 'fish') { tone(660, 990, 0.12, 'triangle', 0.07, 0); tone(1100, 1320, 0.16, 'triangle', 0.06, 0.1); }
+    else if (type === 'bell') { [587, 880, 1175].forEach((f, i) => tone(f, null, 0.28, 'sine', 0.09, i * 0.14)); }
   } catch (e) {}
 }
 
@@ -1338,16 +1370,27 @@ function tankMenu() {
 }
 
 function barnMenu() {
-  const P = { Chicken: ['Egg', 20], Cow: ['Milk', 50], Sheep: ['Wool', 40] };
-  let g = 0;
-  for (const n in P) {
-    if (S.own.includes(n) && (S.grow ?? S.ticks) - (S.made[n] || 0) >= 10) {
-      S.made[n] = S.grow ?? S.ticks;
-      g += P[n][1];
-    }
-  }
-  if (g) { gain(g); sfx('coin'); addFloat('+' + g + 'g collected!', 395, 110, '#ffd23f'); }
+  const readyList = typeof ready === 'function' ? ready() : ['Chicken', 'Cow', 'Sheep'].filter(n => S.own.includes(n) && (S.grow ?? S.ticks) - (S.made[n] || 0) >= 10);
   const opts = [];
+  if (readyList.length && typeof items4 === 'function') {
+    const its = items4([], readyList);
+    const v = its.reduce((s, x) => s + x.v, 0);
+    const xpGain = Math.ceil(v / 5);
+    const collect = cook => {
+      mark();
+      its.forEach(i => { i.take(); S.got[i.n] = 1; });
+      if (cook) { S.xpx = (S.xpx || 0) + xpGain; S.meals = (S.meals || 0) + 1; }
+      else { S.bonus += v; }
+      S.xpx = (S.xpx || 0) + its.length * 2;
+      save(); shut(); sparks = 6; sfx('coin');
+      addFloat(cook ? '🍳 +' + xpGain + ' XP!' : '+' + v + 'g collected!', 395, 110, cook ? '#aef5ff' : '#ffd23f');
+      draw();
+    };
+    opts.push(['💰 Sell ' + its.map(i => i.n).join(', ') + ' · +' + v + 'g', () => collect(false)]);
+    opts.push(['🍳 Cook · +' + xpGain + ' XP', () => collect(true)]);
+  } else {
+    opts.push(['Animals produce after every 25 focus minutes.', shut, true]);
+  }
   if (S.barnLv < 1) {
     const ok = level() >= 6 && gold() >= 600;
     opts.push(['Upgrade to Big Barn & Expanded Yard · Lv 6, 600g', () => {
@@ -1359,7 +1402,6 @@ function barnMenu() {
   } else {
     opts.push(['Big Barn & Expanded Yard ✔ (max tier)', shut, true]);
   }
-  opts.push([g ? 'Collected eggs, milk & wool: +' + g + 'g!' : 'Animals produce after every 25 focus minutes.', shut, true]);
   return menu('🐔 Animal Coop & Pen', opts);
 }
 
@@ -1662,7 +1704,7 @@ function kitchenMenu() {
     }, gold() < 60],
     ['🌽 Cornbread · 50g (+3 instant growth ticks on all crops)', () => {
       mark(); S.spent += 50;
-      S.plots.forEach(e => { if (e && e.c && grown(e) < 100) e.at -= 3; });
+      S.plots.forEach(e => { if (e && e.c && grown(e) < 100) e.at = Math.max(0, e.at - 3); });
       save(); draw(); sfx('pop'); addFloat('🌽 Crops boosted!', 240, 160, '#9fd86b'); shut();
     }, gold() < 50]
   ]);
@@ -1841,7 +1883,7 @@ if(!S.seen){S.seen=1;save();menu('Welcome, farmer!',[['Tap places to walk there'
 const vis=q=>!q.hidden;
 if(S.wide){S.wide=0;S.spent-=1000}S.field=0;
 while(S.plots.length<4)S.plots.push({});S.plots.length=Math.min(21,S.plots.length);
-try{const b=load('farm_backup'),p=b&&(b.p||(b.farm&&b.farm.p));(p||[]).forEach(q=>{if(q&&q.id&&Array.isArray(q.done)&&q.done.length&&!S.p.some(x=>x.id===q.id))S.p.push({...q,hidden:true})})}catch(e){}
+// Ghost paper resurrection removed so deleted/removed quests stay gone.
 const auto=()=>put('farm_auto',{at:new Date().toLocaleString(),farm:S,len:L,season});
 const before=load('farm');if(before)put('farm_auto',{at:new Date().toLocaleString(),farm:before,len:L,season});
 S.seeded=S.seeded??S.fx;
@@ -1852,19 +1894,17 @@ const PROD={Chicken:['Egg',20],Cow:['Milk',50],Sheep:['Wool',40]};
 const ready=()=>Object.keys(PROD).filter(n=>S.own.includes(n)&&(S.grow??S.ticks)-(S.made[n]||0)>=10);
 function items4(plots,animals){return[...plots.map(e=>{const gold=Math.random()<(e.w?.2:.08);return{crop:CROPS[e.c][2],n:(gold?'Golden ':'')+e.c,v:CROPS[e.c][2]*(gold?3:1),take(){delete e.c;delete e.w}}}),...animals.map(a=>({n:PROD[a][0],v:penPrice(a,PROD[a][1]),take(){S.made[a]=S.grow??S.ticks}}))]}
 function offer(list){if(!list.length)return pop('🧺','Nothing is ready yet. Focus to grow more.');const v=list.reduce((s,x)=>s+x.v,0),x=Math.ceil(v/5),names=list.map(i=>i.n).join(', ');
-const use=cook=>{mark();list.forEach(i=>{i.take();S.got[i.n]=1});if(cook){S.xpx=(S.xpx||0)+x;S.meals=(S.meals||0)+1}else{S.bonus+=v;list.forEach(i=>{if(i.crop&&S.buff&&S.buff.gold>0){S.buff.gold--;S.bonus+=Math.round(i.crop*.5)}})}S.xpx=(S.xpx||0)+list.length*2;save();shut();sparks=6;draw()};
+const use=cook=>{mark();list.forEach(i=>{i.take();S.got[i.n]=1});if(cook){S.xpx=(S.xpx||0)+x;S.meals=(S.meals||0)+1}else{S.bonus+=v;list.forEach(i=>{if(i.crop&&S.buff&&S.buff.gold>0){S.buff.gold--;S.bonus+=Math.round(i.crop*.5)}})}S.xpx=(S.xpx||0)+list.length*2;if(typeof sfx==='function')sfx('coin');save();shut();sparks=6;draw()};
 menu(names,[['💰 Sell · +'+v+'g',()=>use(false)],['🍳 Cook · +'+x+' XP',()=>use(true)]])}
 plot=function(k){const e=S.plots[k];if(!e)return;if(!e.c)return menu('Empty plot',[['Finish a focus session to plant a seed here',shut,true]]);
 if(ripe(e))return offer(items4([e],[]));
-const fresh=e.w!==day();if(fresh){e.w=day();e.at-=2;save();draw()}
+const fresh=e.w!==day();if(fresh){e.w=day();e.at=Math.max(0,e.at-2);save();draw()}
 const v=grown(e),bar='🟩'.repeat(Math.floor(v/10))+'⬜'.repeat(10-Math.floor(v/10));
 menu(e.c+' · '+v+'%',[[bar,shut,true],[fresh?'💧 Watered!':'💧 Already watered today',shut,true]])};
 pen=function(){const mine=['Chicken','Cow','Sheep'].filter(n=>S.own.includes(n));if(!mine.length)return pop('🐔 Animal pen','Buy animals in the shop first.');
 mine.forEach(n=>hearts[n]=clock+2000);const r=ready();if(r.length)return offer(items4([],r));pop('💕 Animals petted','They will have something for you after your next focus session.')};
 const all=$('collectAll');all.onclick=()=>{if(!focusing())offer(items4(S.plots.filter(ripe),ready()))};
 if($('fld'))$('fld').style.display='none';
-const click3=G.onclick;G.onclick=function(e){const r=G.getBoundingClientRect(),s=Math.min(r.width/480,r.height/470),x=(e.clientX-r.left-(r.width-480*s)/2)/s,y=(e.clientY-r.top-(r.height-470*s)/2)/s-70;
-if(!pressed&&!inside&&!focusing()&&x>=318&&x<=468&&y>=20&&y<=130&&ready().length)return walk(304,150,()=>{petPen();pen()});click3.call(this,e)};
 const hid=btn($('addC').parentNode,'',()=>{S.showHidden=!S.showHidden;save();draw()});
 $('del').onclick=()=>{const q=S.p[S.cur];if(!q.hidden&&S.p.filter(vis).length<2)return;mark();q.hidden=!q.hidden;if(q.hidden)S.cur=S.p.findIndex(vis);save();draw()};
 btn($('save').parentNode,'♻️ Restore last-opened copy',()=>{const b=load('farm_auto');if(!b)return pop('Auto backup','Nothing saved yet.');menu('Go back to '+b.at+'?',[['Yes, restore',()=>{put('farm',b.farm);put('len',b.len);put('season',b.season);location.reload()}]])});
@@ -2021,7 +2061,7 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e
   fish = function(){
     const key = S.fx + new Date().toDateString();
     if(!S.fish || S.fish.k !== key) S.fish = { k: key, n: 0 };
-    const maxCasts = 5 + (S.rodLv || 0) + (T.rest && breakPerk && breakPerk.id === 'fish' ? 3 : 0);
+    const maxCasts = 5 * (S.lastMult || 1) + (S.rodLv || 0) + (T.rest && breakPerk && breakPerk.id === 'fish' ? 3 : 0);
     if(cast){
       if(bite){
         const F = [['Carp',15],['Sardine',10],['Salmon',30],['Catfish',35],['Pufferfish',45],['Koi',60],['Golden fish',200]];
@@ -2054,14 +2094,19 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e
     const hasS = !!S.sprinkPlots[k];
     const dayStr = new Date().toDateString();
     const freshW = e.w !== dayStr;
+    if(freshW){
+      e.w = dayStr;
+      e.at = Math.max(0, e.at - 2);
+      save();
+      draw();
+      if(typeof sfx === 'function') sfx('pop');
+    }
     const v = grown(e);
+    if(v >= 100) return _origPlotMega(k);
     const bar = '🟩'.repeat(Math.floor(v/10)) + '⬜'.repeat(10-Math.floor(v/10));
     const opts = [
       [bar, shut, true],
-      [freshW ? '💧 Water plot' : '💧 Already watered today', () => {
-        if(!freshW) return;
-        e.w = dayStr; e.at -= 2; save(); draw(); shut();
-      }, !freshW],
+      [freshW ? '💧 Watered!' : '💧 Already watered today', shut, true],
       [hasF ? '🧪 Fertilizer ✔ (+20% speed)' : '🧪 Buy Fertilizer (this plot) · 200g', () => {
         mark(); S.spent += 200; S.fertPlots[k] = true; save(); draw();
         if(typeof sfx === 'function') sfx('coin');
@@ -2086,7 +2131,7 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e
     S.plots.forEach((e, i) => {
       if(e && e.c && grown(e) < 100 && S.sprinkPlots[i] && e.w !== todayStr){
         e.w = todayStr;
-        e.at -= 2;
+        e.at = Math.max(0, e.at - 2);
         changed = true;
       }
     });
@@ -2301,7 +2346,7 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e
       }
       if(S.deco.firerug){
         const fc = SPOT.firerug[3][S.deco.firerug - 1];
-        R(fc, 18, 290, 82, 16); R('#fff5', 24, 294, 70, 8);
+        R(fc, 108, 256, 56, 28); R('#fff5', 114, 262, 44, 16);
       }
     } else {
       // Per-plot Fertilizer sparkle & Auto-Sprinkler icon
@@ -2315,16 +2360,16 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e
           R('#5bb8e8', px+29, py+19, 4, 4);
         }
       });
-      // New Overworld Decorations (carefully placed so nothing overlaps!)
-      if(S.overDeco.includes('bench')){ R('#6e3a12', 302, 286, 32, 8); R('#3d1b08', 304, 294, 4, 6); R('#3d1b08', 328, 294, 4, 6); }
+      // New Overworld Decorations (non-overlapping coordinates)
+      if(S.overDeco.includes('bench')){ R('#6e3a12', 184, 284, 32, 8); R('#3d1b08', 186, 292, 4, 6); R('#3d1b08', 210, 292, 4, 6); }
       if(S.overDeco.includes('beehive')){ R('#d99a1b', 432, 118, 16, 18); R('#3d1b08', 436, 126, 8, 6); }
       if(S.overDeco.includes('scarecrow')){ R('#6e3a12', 84, 160, 4, 28); R('#d8432f', 78, 166, 16, 10); E('#ffd23f', 81, 152, 10, 10); }
-      if(S.overDeco.includes('picnic')){ R('#d8432f', 120, 320, 44, 28); R('#fff8ea', 128, 320, 8, 28); R('#fff8ea', 148, 320, 8, 28); }
+      if(S.overDeco.includes('picnic')){ R('#d8432f', 108, 284, 44, 28); R('#fff8ea', 116, 284, 8, 28); R('#fff8ea', 136, 284, 8, 28); }
       if(S.overDeco.includes('firepit')){ E('#6f7580', 196, 318, 26, 18); R('#e98a2b', 204, 320, 10, 10); R('#ffd23f', 207, 322, 4, 6); }
-      if(S.overDeco.includes('torii')){ R('#c84b31', 168, 224, 6, 32); R('#c84b31', 204, 224, 6, 32); R('#c84b31', 162, 218, 54, 6); R('#3d1b08', 160, 214, 58, 4); }
+      if(S.overDeco.includes('torii')){ R('#c84b31', 384, 238, 6, 30); R('#c84b31', 420, 238, 6, 30); R('#c84b31', 378, 232, 54, 6); R('#3d1b08', 376, 228, 58, 4); }
       if(S.overDeco.includes('sakura_tree')){ tree(402, 140, '#ff9fc4'); }
       if(S.overDeco.includes('stones')){ [[310,330],[324,336],[338,342]].forEach(([sx,sy])=>E('#a9adb8',sx,sy,10,6)); }
-      if(S.overDeco.includes('gazebo')){ R('#fff8ea', 240, 108, 44, 36); R('#d8432f', 234, 96, 56, 14); R('#6e3a12', 242, 114, 4, 30); R('#6e3a12', 278, 114, 4, 30); }
+      if(S.overDeco.includes('gazebo')){ R('#fff8ea', 236, 348, 44, 30); R('#d8432f', 230, 336, 56, 14); R('#6e3a12', 238, 350, 4, 28); R('#6e3a12', 274, 350, 4, 28); }
 
       // Duck in pond
       if(S.own.includes('Duck')){
@@ -2375,7 +2420,7 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e
 })();
 </script>
 <script>
-function petOne(n){if(!canPet(n))return;mark();S.petted[n]=S.fx;const h=S.love[n]=Math.min(5,(S.love[n]||0)+1);
+function petOne(n){if(!canPet(n))return;mark();S.petted[n]=S.fx||0;const h=S.love[n]=Math.min(5,(S.love[n]||0)+1);
 if(h>=3&&['Cat','Dog','Duck','Bunny'].includes(n)){S.bonus+=15;pop('🎁 '+(S.names[n]||n),'brought you a gift: +15g')}save()}
 function petPen(){const a=['Chicken','Cow','Sheep'].filter(canPet);a.forEach(petOne);if(a.length)draw()}
 const SHOP_GROUPS=[['🐔 Animals',['Chicken','Sheep','Duck','Bunny','Cat','Cow','Dog']],['🌱 Farm and fishing',['New plot','Field is full','Fiberglass','Carbon','Golden Rod']],['🏡 Decorations',null],['🎨 Themes and weather',['Sakura Night','Cozy Autumn','Lantern Festival','Fireflies','Golden Leaves','Shooting Stars']]];
@@ -2416,7 +2461,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#mcq button.q,#b
 if(b.closest('#hw')){const k=S.hw.find(x=>x.id===S.open);if(!k)return;const before=hwHp(k),n=[...b.parentNode.children].indexOf(b)+1,gold5=!k.paid.includes(n),r=b.getBoundingClientRect();
 setTimeout(()=>{hitFX($('hwMob'),before-hwHp(k));if(typeof sfx==='function')sfx('coin');
 if(gold5){const t=document.createElement('div');t.className='fx-toast';t.textContent='+5g';t.style.left=r.left+r.width/2+'px';t.style.top=r.top-6+'px';document.body.append(t);setTimeout(()=>t.remove(),880)}
-if(k.done.length===k.t)pop('👾 Mob defeated!',k.n+' complete!')})}
+if(k.done.length===k.t){S.bestiary=S.bestiary||{};const bm=mobOf(k);S.bestiary[bm[0]]=(S.bestiary[bm[0]]||0)+1;save();renderCollection();pop('👾 Mob defeated!',k.n+' complete!')}})}
 else{const p=S.p[S.cur],before=100-points(p);setTimeout(()=>hitFX($('bossC'),before-(100-points(p))))}},true);
 draw();
 </script>
