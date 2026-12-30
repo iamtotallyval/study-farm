@@ -2168,6 +2168,42 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e
   }
 
   // --- 9. Add new sections to Shop (Themes, Weather Packs, Overworld Decos, Rods) ---
+
+  // --- Pixel Icons for ALL Shop Items (no emojis!) ---
+  const SHOP_ART = {
+    plot: ['..........','.kkkkkkkk.','.kbbbbbbk.','.kbbkbbbk.','.kbbbbbbk.','.kbbkbbbk.','.kbbbbbbk.','.kkkkkkkk.','..........','..........'],
+    rod1: ['........b.','.......bs.','......bs..','.....bs...','....bs..u.','...bs...u.','..bs...uu.','.b.s...u..','b.........','..........'],
+    rod2: ['........k.','.......ks.','......ks..','.....ks...','....ks..r.','...ks...r.','..ks...rr.','.k.s...r..','k.........','..........'],
+    rod3: ['........y.','.......ys.','......ys..','.....ys...','....ys..u.','...ys...u.','..ys...uu.','.y.s...u..','y.........','..........'],
+    bench: ['..........','..........','.bbbbbbbb.','.bkkkkkkb.','.bbbbbbbb.','.k..kk..k.','.k..kk..k.','..........','..........','..........'],
+    beehive: ['...yyyy...','..yooooy..','.yyyyyyyy.','.yooookoy.','.yyyyyyyy.','.yooookoy.','..yooooy..','...bbbb...','..........','..........'],
+    scarecrow: ['...yyyy...','...ykyy...','....oo....','.rrrrrrrr.','..r.rr.r..','....bb....','....bb....','...bbbb...','..........','..........'],
+    picnic: ['..........','.rwrwrwrw.','.wrwrwrwr.','.rwrwrwrw.','.wrwrwrwr.','.rwrwrwrw.','.wrwrwrwr.','..........','..........','..........'],
+    firepit: ['....oo....','...oyyo...','...oyyo...','..rryyrr..','.s.oooo.s.','.sskkkkss.','..ssssss..','..........','..........','..........'],
+    torii: ['.kkkkkkkk.','rrrrrrrrrr','.r.rrrr.r.','..r....r..','..r....r..','..r....r..','..r....r..','..r....r..','..........','..........'],
+    sakura_tree: ['...pppp...','.ppwppppp.','pwwppwppwp','ppwppppwpp','.pppppppp.','...pbbp...','....bb....','...bbbb...','..........','..........'],
+    stones: ['..........','..sss.....','.sssss....','..sss..ss.','......ssss','..ss...ss.','.ssss.....','..ss......','..........','..........'],
+    gazebo: ['...rrrr...','..rrrrrr..','.rrrrrrrr.','.w..ww..w.','.w..ww..w.','.b..bb..b.','.b..bb..b.','.bbbbbbbb.','..........','..........'],
+    sakura_night: ['.k.k.w.k..','k.p.k.k.k.','.ppp.k..y.','ppwpp..yy.','.ppp...k..','k.b.k.k.k.','.bbb.k.k..','kkkkkkkkkk','..........','..........'],
+    autumn_rain: ['...ssss...','..ssssss..','...ssss...','.u..u..u..','..o..o..o.','.u..o..u..','..o..u..o.','..........','..........','..........'],
+    lantern_fest: ['...kkkk...','..koyyok..','.koyyyyok.','.koyyyyok.','.koyyyyok.','..koyyok..','...kkkk...','....oo....','..........','..........'],
+    fireflies: ['..........','..y....y..','..y...yyy.','..........','.....y....','..y..y..y.','..........','....y.....','..........','..........'],
+    goldleaves: ['..y.......','.yyo...y..','..y...yyo.','...o...y..','.y...o....','yyo..yy...','.y....y...','..........','..........','..........'],
+    stars: ['.......ww.','......ww..','..y..w....','....w.....','.w.w...y..','..y.......','......w...','..........','..........','..........']
+  };
+  function makeShopIcon(key){
+    const c = document.createElement('canvas');
+    c.width = c.height = 10;
+    const g = c.getContext('2d');
+    const rows = SHOP_ART[key];
+    if(rows){
+      rows.forEach((row, j) => [...row].forEach((ch, i) => {
+        if(C[ch]){ g.fillStyle = C[ch]; g.fillRect(i, j, 1, 1); }
+      }));
+    }
+    return c;
+  }
+
   const _origDrawMega = draw;
   draw = function(){
     _origDrawMega();
@@ -2176,43 +2212,54 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e
     const goods = $('goods');
     if(!goods) return;
     // Remove old global Auto-Sprinkler button (we now do per-plot sprinklers!)
+    // and upgrade "New plot" button to use a pixel icon instead of the emoji
     [...goods.children].forEach(b => {
-      if(b.textContent.includes('Auto-Sprinkler') && !b.textContent.includes('per plot')) b.remove();
+      if(b.textContent.includes('Auto-Sprinkler') && !b.textContent.includes('per plot')) { b.remove(); return; }
+      if(b.textContent.includes('New plot') || b.textContent.includes('Field is full')) {
+        b.textContent = b.textContent.replace('🟫 ', '');
+        if(!b.querySelector('canvas')) b.prepend(makeShopIcon('plot'));
+      }
     });
     // Fishing Rods
     RODS.forEach(r => {
       const owned = (S.rodLv || 0) >= r.lv;
-      const b = btn(goods, '🎣 ' + r.name + (owned ? ' ✔' : ' ' + r.cost + 'g'), () => {
+      const b = btn(goods, r.name + (owned ? ' ✔' : ' ' + r.cost + 'g'), () => {
         mark(); S.spent += r.cost; S.rodLv = r.lv; save(); draw();
         if(typeof sfx === 'function') sfx('level');
       });
+      b.prepend(makeShopIcon('rod' + r.lv));
       b.disabled = owned || gold() < r.cost || (S.rodLv || 0) < r.lv - 1;
     });
     // Overworld Decorations
     OVER_DECOS.forEach(d => {
       const owned = S.overDeco.includes(d.id);
-      const b = btn(goods, '🏡 ' + d.label + (owned ? ' ✔' : ' ' + d.cost + 'g'), () => {
+      const b = btn(goods, d.label + (owned ? ' ✔' : ' ' + d.cost + 'g'), () => {
         mark(); S.spent += d.cost; S.overDeco.push(d.id); save(); draw();
         if(typeof sfx === 'function') sfx('coin');
       });
+      b.prepend(makeShopIcon(d.id));
       b.disabled = owned || gold() < d.cost;
     });
     // Themes
     THEME_LIST.forEach(t => {
       const owned = S.themes.includes(t.id);
-      const b = btn(goods, t.label + (owned ? ' ✔' : ' ' + t.cost + 'g'), () => {
+      const cleanLabel = t.label.replace(/^[^\s]+\s+/, '');
+      const b = btn(goods, cleanLabel + (owned ? ' ✔' : ' ' + t.cost + 'g'), () => {
         mark(); S.spent += t.cost; S.themes.push(t.id); S.activeTheme = t.id; save(); draw();
         if(typeof sfx === 'function') sfx('level');
       });
+      b.prepend(makeShopIcon(t.id));
       b.disabled = owned || gold() < t.cost;
     });
     // Weather Packs
     WX_PACKS.forEach(wp => {
       const owned = S.wxPacks.includes(wp.id);
-      const b = btn(goods, wp.label + (owned ? ' ✔' : ' ' + wp.cost + 'g'), () => {
+      const cleanLabel = wp.label.replace(/^[^\s]+\s+/, '');
+      const b = btn(goods, cleanLabel + (owned ? ' ✔' : ' ' + wp.cost + 'g'), () => {
         mark(); S.spent += wp.cost; S.wxPacks.push(wp.id); S.wx = wp.id; save(); draw();
         if(typeof sfx === 'function') sfx('level');
       });
+      b.prepend(makeShopIcon(wp.id));
       b.disabled = owned || gold() < wp.cost;
     });
   };
