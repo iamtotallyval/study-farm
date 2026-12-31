@@ -3284,4 +3284,558 @@ renderCollection();
   }
 })();
 </script>
+
+<style id="stardew-rpg-skin">
+/* =========================================================
+   STARDEW VALLEY RPG QUEST BOARDS, JOURNAL & DIALOGUE SKIN
+   ========================================================= */
+
+/* 1. Horizontal Wooden Plank Quest Board (Help Wanted style) */
+#quests{
+  background:
+    repeating-linear-gradient(180deg,
+      #8b5326 0px, #8b5326 34px,
+      #74421b 34px, #74421b 36px,
+      #522c10 36px, #522c10 39px,
+      #9a5f2d 39px, #9a5f2d 72px,
+      #7c4820 72px, #7c4820 74px,
+      #4a260d 74px, #4a260d 77px
+    ) !important;
+  border:5px solid #3f1d08 !important;
+  border-radius:6px !important;
+  box-shadow:
+    inset 0 0 0 3px #c28141,
+    inset 0 0 24px #0006,
+    0 0 0 4px #6b3813,
+    0 0 0 7px #3f1d08,
+    0 12px 24px #0007 !important;
+  padding:14px 10px 10px !important;
+  position:relative;
+}
+/* Decorative corner sticky notes / flyers like the Help Wanted board */
+#quests::after{
+  content:"HIGH QUALITY\ASeeds!\Aonly at Farm";
+  white-space:pre;
+  position:absolute;
+  bottom:10px; right:10px;
+  background:#f5e1b5;
+  border:2px solid #4a1f06;
+  color:#6b3813;
+  font-size:10px; line-height:1.15;
+  font-weight:700; text-align:center;
+  padding:6px 5px 4px;
+  box-shadow:2px 3px 0 #0004;
+  transform:rotate(2deg);
+  pointer-events:none;
+  opacity:.92;
+  z-index:0;
+}
+#quests > .box{
+  position:relative; z-index:1;
+  background:linear-gradient(180deg,#fff9e6 0%,#fae9c3 100%) !important;
+  border:3px solid #4a1f06 !important;
+  border-radius:2px !important;
+  box-shadow:
+    inset 0 0 18px #d9b16e66,
+    3px 5px 0 #0005 !important;
+  padding:20px 14px 14px !important;
+  margin:12px 6px 16px !important;
+}
+/* Remove old single colored dot pins and replace with metallic grey nails/push-pins */
+#quests > .box::before{
+  content:"" !important;
+  position:absolute !important;
+  top:-8px !important; left:18px !important; transform:none !important;
+  width:16px !important; height:16px !important; border-radius:50% !important;
+  background:radial-gradient(circle at 35% 32%,#dce3ea 0%,#8996a3 55%,#4a545e 100%) !important;
+  border:2px solid #2b1407 !important;
+  box-shadow:0 2px 3px #0007 !important;
+}
+#quests > .box::after{
+  content:"";
+  position:absolute;
+  top:-8px; right:18px;
+  width:16px; height:16px; border-radius:50%;
+  background:radial-gradient(circle at 35% 32%,#dce3ea 0%,#8996a3 55%,#4a545e 100%);
+  border:2px solid #2b1407;
+  box-shadow:0 2px 3px #0007;
+  pointer-events:none;
+}
+#quests > .box:nth-of-type(2){
+  background:
+    repeating-linear-gradient(0deg,#fff8e2 0 28px,#ebd29b 28px 29px) !important;
+}
+/* Torn-paper bottom edge feel on Today's Quests */
+#quests h2{
+  border-bottom:3px dashed #8a5328 !important;
+  color:#3f1d08;
+  letter-spacing:.4px;
+}
+
+/* 2. Floating Scroll Header & Red X Close Button for #quests.sheet */
+#quests.sheet{
+  padding-top:34px !important;
+}
+#quests.sheet::before{
+  content:"Journal";
+  position:sticky;
+  top:-28px;
+  align-self:center;
+  background:linear-gradient(180deg,#fff2cc 0%,#efd08d 100%);
+  border:4px solid #8a3f14;
+  box-shadow:0 0 0 3px #3f1d08, 0 4px 0 #0005;
+  color:#3f1d08;
+  font-weight:700;
+  font-size:1.35rem;
+  padding:4px 28px;
+  border-radius:3px;
+  z-index:10;
+  margin-bottom:-24px;
+  pointer-events:none;
+}
+#quests.sheet #shut{
+  background:linear-gradient(180deg,#ff7d47 0%,#d8432f 100%) !important;
+  color:#fff8ea !important;
+  border:3px solid #3f1d08 !important;
+  box-shadow:inset 0 2px 0 #ffbb99, 0 3px 0 #3f1d08 !important;
+  font-size:1.1rem;
+  min-height:40px;
+  padding:2px 12px !important;
+  margin-top:-26px;
+}
+
+/* 3. Hanging Orange "!" Journal Button on Daybar (Stardew HUD style) */
+#journalBtn{
+  background:linear-gradient(180deg,#ffd23f 0%,#e98a2b 100%) !important;
+  color:#3f1d08 !important;
+  border:3px solid #3f1d08 !important;
+  box-shadow:inset 0 2px 0 #fff4b8, 0 3px 0 #3f1d08 !important;
+  min-height:38px !important;
+  padding:2px 10px !important;
+  font-size:15px !important;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  border-radius:4px !important;
+}
+#journalBtn .j-bang{
+  display:inline-block;
+  width:18px; height:18px; line-height:16px;
+  text-align:center;
+  background:#fff4d2;
+  border:2px solid #3f1d08;
+  border-radius:3px;
+  font-weight:700;
+  color:#b82525;
+}
+
+/* 4. Stardew Valley Journal & "Choose One:" Special Orders Modal */
+#sdModal{
+  position:fixed; inset:0; z-index:20;
+  background:#0009;
+  display:none; place-items:center;
+  padding:12px;
+}
+#sdModal.open{display:grid}
+#sdWin{
+  position:relative;
+  width:min(760px,96vw);
+  max-height:90vh;
+  overflow:auto;
+  background:
+    repeating-linear-gradient(180deg,
+      #8b5326 0px, #8b5326 32px,
+      #6e3d19 32px, #6e3d19 35px
+    );
+  border:5px solid #3f1d08;
+  border-radius:6px;
+  box-shadow:inset 0 0 0 4px #d48d44, 0 0 0 4px #8a3f14, 0 0 0 8px #3f1d08, 0 14px 28px #0009;
+  padding:28px 16px 18px;
+}
+#sdRibbon{
+  position:absolute;
+  top:-18px; left:50%; transform:translateX(-50%);
+  background:linear-gradient(180deg,#fff3cf 0%,#e8c37a 100%);
+  border:4px solid #8a3f14;
+  box-shadow:0 0 0 3px #3f1d08, 0 4px 0 #0005;
+  color:#3f1d08;
+  font-size:1.35rem; font-weight:700;
+  padding:4px 26px;
+  white-space:nowrap;
+  border-radius:3px;
+}
+#sdClose{
+  position:absolute;
+  top:6px; right:8px;
+  min-height:38px; width:40px; padding:0;
+  background:linear-gradient(180deg,#ff7d47 0%,#d8432f 100%);
+  color:#fff8ea; font-size:1.2rem;
+  border:3px solid #3f1d08;
+  box-shadow:inset 0 2px 0 #ffc2a3, 0 3px 0 #3f1d08;
+}
+.sd-tabs{
+  display:flex; gap:8px; justify-content:center;
+  margin-bottom:14px;
+}
+.sd-tabs button{
+  background:#d99a52; min-height:40px; padding:4px 14px; font-size:16px;
+}
+.sd-tabs button[aria-pressed=true]{
+  background:#fbe8b8;
+  box-shadow:inset 0 2px 0 #fff, 0 3px 0 #3f1d08;
+}
+/* Journal list card (Image 3 style) */
+.j-card{
+  background:linear-gradient(180deg,#fce6b0 0%,#f0cb82 100%);
+  border:3px solid #8a3f14;
+  box-shadow:inset 0 0 0 2px #fff2cc, 0 0 0 2px #3f1d08;
+  border-radius:3px;
+  padding:12px 14px;
+  margin-bottom:12px;
+  color:#3f1d08;
+}
+.j-head{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  border-bottom:2px solid #c98c44;
+  padding-bottom:6px; margin-bottom:8px;
+  font-weight:700; font-size:1.15rem;
+}
+.j-done{
+  display:inline-block;
+  background:linear-gradient(180deg,#7ee04f 0%,#3a8f28 100%);
+  color:#fff8ea;
+  border:2px solid #1e4a14;
+  padding:1px 8px;
+  font-size:13px; letter-spacing:.5px;
+  border-radius:3px;
+  text-shadow:1px 1px 0 #1e4a14;
+}
+.j-reward-box{
+  display:inline-flex; align-items:center; gap:6px;
+  background:#fff4d2;
+  border:3px solid #8a3f14;
+  box-shadow:inset 0 0 0 2px #e9b56c;
+  padding:4px 10px;
+  font-weight:700;
+  margin-top:8px;
+  border-radius:3px;
+}
+/* Choose One: two side-by-side taped parchment cards (Image 4 style) */
+.sd-orders{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:16px;
+}
+@media(min-width:600px){.sd-orders{grid-template-columns:1fr 1fr}}
+.sd-order-card{
+  position:relative;
+  background:linear-gradient(180deg,#fff9e6 0%,#f7e6bd 100%);
+  border:3px solid #4a1f06;
+  padding:20px 14px 28px;
+  box-shadow:3px 5px 0 #0006;
+  border-radius:2px;
+  text-align:left;
+  display:flex; flex-direction:column; gap:8px;
+}
+/* Masking tape strips on top of each Special Order card */
+.sd-order-card::before{
+  content:"";
+  position:absolute; top:-9px; left:50%; transform:translateX(-50%) rotate(-2deg);
+  width:56px; height:16px;
+  background:rgba(232,216,178,.88);
+  border:1px solid #9c8256;
+  box-shadow:0 1px 2px #0003;
+}
+.sd-order-title{
+  font-size:1.15rem; font-weight:700; color:#3f1d08;
+  display:flex; align-items:center; gap:6px;
+}
+.sd-order-desc{font-size:16px; line-height:1.35; color:#4a260d}
+.sd-order-meta{
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:15px; font-weight:700; color:#6b3813; margin-top:auto;
+}
+.sd-accept{
+  position:absolute;
+  bottom:-16px; left:50%; transform:translateX(-50%);
+  background:linear-gradient(180deg,#fff0c2 0%,#e6b86a 100%) !important;
+  color:#3f1d08 !important;
+  border:3px solid #3f1d08 !important;
+  box-shadow:inset 0 2px 0 #fff, 0 3px 0 #3f1d08 !important;
+  min-height:38px !important;
+  padding:4px 16px !important;
+  white-space:nowrap;
+  font-size:15px !important;
+}
+.sd-accept.accepted{
+  background:linear-gradient(180deg,#b7f07c 0%,#74c24a 100%) !important;
+}
+
+/* 5. Stardew Valley Villager Dialogue Box (#menu.sd-dialogue) */
+#menu.sd-dialogue{
+  align-items:end;
+  padding-bottom:24px;
+}
+#menu.sd-dialogue .box{
+  width:min(680px,96vw) !important;
+  background:linear-gradient(180deg,#fceac0 0%,#f0ce88 100%) !important;
+  border:4px solid #8a3f14 !important;
+  box-shadow:
+    inset 0 0 0 3px #fff3cf,
+    0 0 0 4px #4a1f06,
+    0 12px 28px #0009 !important;
+  padding:14px 16px !important;
+  border-radius:4px !important;
+}
+#menu.sd-dialogue #mtitle{
+  display:inline-block;
+  background:#8a3f14; color:#fff4d2;
+  padding:2px 12px; border-radius:3px;
+  font-size:1.15rem; margin:0 0 8px;
+}
+#menu.sd-dialogue #opts{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:8px;
+  max-height:70vh;
+}
+@media(min-width:560px){
+  #menu.sd-dialogue #opts{
+    grid-template-columns:1fr 140px;
+    align-items:start;
+  }
+  #menu.sd-dialogue .dlg-left{grid-column:1}
+  #menu.sd-dialogue .dlg-right{grid-column:2; grid-row:1 / span 3; text-align:center}
+  #menu.sd-dialogue .dlg-actions{grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px}
+}
+.dlg-right .portrait{
+  width:128px; height:112px;
+  border:4px solid #8a3f14 !important;
+  box-shadow:0 0 0 2px #3f1d08, inset 0 0 12px #0002;
+  background:#fff4d2;
+}
+.dlg-quote{
+  font-size:1.15rem; line-height:1.4;
+  color:#3b1a07;
+  background:#fff8e4;
+  border:2px solid #c9944e;
+  border-radius:3px;
+  padding:10px 12px;
+  min-height:66px;
+}
+.dlg-hearts{
+  color:#d83558; font-size:1rem; letter-spacing:1px; margin-top:4px;
+}
+.dlg-actions button{
+  flex:1; min-width:140px; font-size:15px; min-height:42px;
+}
+</style>
+
+<div id="sdModal" role="dialog" aria-modal="true" aria-label="Journal and Special Orders">
+  <div id="sdWin">
+    <div id="sdRibbon">Journal</div>
+    <button id="sdClose" aria-label="Close">X</button>
+    <div class="sd-tabs">
+      <button id="sdTabJournal" aria-pressed="true">📖 Journal</button>
+      <button id="sdTabOrders" aria-pressed="false">📋 Choose One</button>
+    </div>
+    <div id="sdBody"></div>
+  </div>
+</div>
+
+<script>
+(()=>{
+  // 1. Add hanging orange "!" Journal button right on #daybar
+  function mountJournalBtn(){
+    const db = $('daybar');
+    if(!db || $('journalBtn')) return;
+    const jb = document.createElement('button');
+    jb.id = 'journalBtn';
+    jb.type = 'button';
+    jb.innerHTML = '<span class="j-bang">!</span> Journal';
+    jb.onclick = () => openJournal('journal');
+    db.append(jb);
+  }
+  mountJournalBtn();
+  const _dbObs = new MutationObserver(mountJournalBtn);
+  if($('daybar')) _dbObs.observe($('daybar'), { childList: true });
+
+  // 2. Special Orders ("Choose One:") daily pool
+  const SPECIAL_POOL = [
+    { id:'chem6', icon:'⚗️', title:'Ms. Cherry’s Lab Batch', desc:'Complete 6 Chemistry questions today to restock the potion shelf.', need:6, gold:180, get:()=>today().m.concat(today().b).filter(k=>((S.p.find(p=>p.id===k.split(':')[0])||{}).k==='⚗️')||((S.hw.find(h=>h.id===k.split(':')[0])||{}).sub==='⚗️')).length },
+    { id:'phy5',  icon:'🧲', title:'Volt’s Coil Calibration', desc:'Finish 5 Physics questions today to keep the farm generator humming.', need:5, gold:180, get:()=>today().m.concat(today().b).filter(k=>((S.p.find(p=>p.id===k.split(':')[0])||{}).k==='🧲')||((S.hw.find(h=>h.id===k.split(':')[0])||{}).sub==='🧲')).length },
+    { id:'foc2',  icon:'⏱️', title:'Deep Focus Harvest', desc:'Complete 2 focus sessions today without breaking concentration.', need:2, gold:200, get:()=>today().f||0 },
+    { id:'hw5',   icon:'📝', title:'Homework Clear-Out', desc:'Tick off 5 homework questions before bedtime.', need:5, gold:160, get:()=>today().m.filter(k=>k.startsWith('h')).length },
+    { id:'fish2', icon:'🎣', title:'Aquatic Overpopulation', desc:'Catch 2 fish from your farm pond during breaks.', need:2, gold:150, get:()=>today().fish||0 },
+    { id:'harv2', icon:'🥕', title:'Valley Produce Order', desc:'Harvest 2 ripe crops from your fields today.', need:2, gold:150, get:()=>today().harv||0 }
+  ];
+
+  function getDaySeed(str){
+    let h = 2166136261;
+    for(let i=0;i<str.length;i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+    return h >>> 0;
+  }
+  function getDailyOrders(){
+    const d = today();
+    if(!d.orders){
+      const s = getDaySeed(d.d + ':sp_orders');
+      const pool = [...SPECIAL_POOL];
+      const a = pool.splice(s % pool.length, 1)[0];
+      const b = pool.splice((s + 3) % pool.length, 1)[0];
+      d.orders = [a.id, b.id];
+      d.acceptedOrder = null;
+      d.orderClaimed = false;
+      save();
+    }
+    return d.orders.map(id => SPECIAL_POOL.find(x => x.id === id)).filter(Boolean);
+  }
+
+  let sdTab = 'journal';
+  function openJournal(tab){
+    sdTab = tab || 'journal';
+    $('sdModal').classList.add('open');
+    renderJournalModal();
+    if(typeof sfx === 'function') sfx('page');
+  }
+  function closeJournal(){ $('sdModal').classList.remove('open'); }
+  $('sdClose').onclick = closeJournal;
+  $('sdModal').onclick = e => { if(e.target === $('sdModal')) closeJournal(); };
+  $('sdTabJournal').onclick = () => { sdTab = 'journal'; renderJournalModal(); };
+  $('sdTabOrders').onclick = () => { sdTab = 'orders'; renderJournalModal(); };
+
+  function renderJournalModal(){
+    $('sdTabJournal').setAttribute('aria-pressed', sdTab === 'journal');
+    $('sdTabOrders').setAttribute('aria-pressed', sdTab === 'orders');
+    $('sdRibbon').textContent = sdTab === 'journal' ? 'Journal' : 'Choose One:';
+    const body = $('sdBody');
+    body.textContent = '';
+
+    const d = today();
+    if(sdTab === 'journal'){
+      // Show active Special Order if accepted
+      const orders = getDailyOrders();
+      if(d.acceptedOrder){
+        const ord = orders.find(o => o.id === d.acceptedOrder);
+        if(ord){
+          const cur = Math.min(ord.need, ord.get());
+          const done = cur >= ord.need;
+          const card = document.createElement('div');
+          card.className = 'j-card';
+          card.innerHTML =
+            '<div class="j-head"><span>' + ord.icon + ' ' + ord.title + '</span>' +
+            (done ? '<span class="j-done">DONE</span>' : '<span>Today</span>') + '</div>' +
+            '<div>' + ord.desc + ' (' + cur + '/' + ord.need + ')</div>' +
+            '<div class="j-reward-box">💰 Reward: ' + ord.gold + 'g</div>';
+          if(done && !d.orderClaimed){
+            const cb = btn(card, 'Claim Reward', () => {
+              mark(); d.orderClaimed = true; S.bonus += ord.gold; S.xpx = (S.xpx || 0) + 35;
+              save(); draw(); renderJournalModal();
+              if(typeof sfx === 'function') sfx('level');
+              pop('📋 Order Complete!', ord.title + ': +' + ord.gold + 'g & +35 XP!');
+            });
+            cb.style.marginLeft = '10px';
+          }
+          body.append(card);
+        }
+      }
+
+      // Show Daily Quests in Stardew Journal Card style
+      goals().forEach(([name, cur, need, gVal]) => {
+        const done = cur >= need;
+        const card = document.createElement('div');
+        card.className = 'j-card';
+        card.innerHTML =
+          '<div class="j-head"><span>📜 ' + name + '</span>' +
+          (done ? '<span class="j-done">DONE</span>' : '<span>' + Math.min(cur, need) + '/' + need + '</span>') +
+          '</div>' +
+          '<div class="bar"><div class="fill" style="width:' + Math.min(100, (cur/need)*100) + '%"></div></div>' +
+          '<div class="j-reward-box">💰 Reward: ' + gVal + 'g</div>';
+        body.append(card);
+      });
+    } else {
+      // "Choose One:" side-by-side taped parchment cards
+      const wrap = document.createElement('div');
+      wrap.className = 'sd-orders';
+      const orders = getDailyOrders();
+      orders.forEach(ord => {
+        const isAcc = d.acceptedOrder === ord.id;
+        const c = document.createElement('div');
+        c.className = 'sd-order-card';
+        c.innerHTML =
+          '<div class="sd-order-title">' + ord.icon + ' ' + ord.title + '</div>' +
+          '<div class="sd-order-desc">' + ord.desc + '</div>' +
+          '<div class="sd-order-meta"><span>⏳ Today</span><span>💰 ' + ord.gold + 'g</span></div>';
+        const b = btn(c, isAcc ? '✔ Accepted' : 'Accept Quest', () => {
+          d.acceptedOrder = ord.id;
+          d.orderClaimed = false;
+          save();
+          if(typeof sfx === 'function') sfx('coin');
+          renderJournalModal();
+        });
+        b.className = 'sd-accept' + (isAcc ? ' accepted' : '');
+        b.disabled = !!d.acceptedOrder && !isAcc;
+        wrap.append(c);
+      });
+      body.append(wrap);
+    }
+  }
+
+  // 3. Upgrade Villager talk() to a true Stardew Valley bottom dialogue box with portrait on right
+  const _origCard = window.card;
+  const _origMenu = menu;
+  // Detect portrait inside menu() to automatically apply the Stardew dialogue box layout
+  menu = function(title, list){
+    const m = $('menu');
+    m.classList.remove('sd-dialogue');
+    _origMenu(title, list);
+  };
+  if(typeof shut === 'function'){
+    const _origShut = shut;
+    shut = function(){ $('menu').classList.remove('sd-dialogue'); _origShut(); };
+  }
+
+  // Observe #opts for a .portrait canvas (inserted by talk()) and wrap into clean 2-col Stardew dialogue
+  const _optsObs = new MutationObserver(() => {
+    const o = $('opts');
+    if(!o) return;
+    const pic = o.querySelector('canvas.portrait');
+    if(!pic || o.querySelector('.dlg-right')) return;
+    $('menu').classList.add('sd-dialogue');
+    const texts = [...o.querySelectorAll('.lifeText')];
+    const btns = [...o.querySelectorAll('button')];
+    const left = document.createElement('div'); left.className = 'dlg-left';
+    const right = document.createElement('div'); right.className = 'dlg-right';
+    const actions = document.createElement('div'); actions.className = 'dlg-actions';
+
+    // Put quote inside Stardew cream speech box
+    const quoteText = texts.map(t => t.textContent).filter(t => t.startsWith('“') || t.length > 22).join(' ') || (texts[texts.length-1]?.textContent || '');
+    const heartText = texts.find(t => t.includes('♥') || t.includes('♡'))?.textContent || '';
+    const subText = texts.find(t => t.includes('to next heart') || t.includes('Best friends'))?.textContent || '';
+
+    const qBox = document.createElement('div');
+    qBox.className = 'dlg-quote';
+    qBox.textContent = quoteText;
+    left.append(qBox);
+    if(subText){
+      const s = document.createElement('div');
+      s.style.cssText = 'font-size:14px;opacity:.85;margin-top:6px;font-weight:700';
+      s.textContent = subText;
+      left.append(s);
+    }
+
+    right.append(pic);
+    if(heartText){
+      const h = document.createElement('div');
+      h.className = 'dlg-hearts';
+      h.textContent = heartText;
+      right.append(h);
+    }
+    btns.forEach(b => actions.append(b));
+    o.textContent = '';
+    o.append(left, right, actions);
+  });
+  if($('opts')) _optsObs.observe($('opts'), { childList: true });
+})();
+</script>
+
 </body></html>
