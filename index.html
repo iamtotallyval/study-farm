@@ -3940,4 +3940,109 @@ renderCollection();
   background:#e5c37a !important;
 }
 </style>
+
+<style id="user-bug-fixes">
+/* 1. Fix Journal / Choose One popup header clipping (pic 1 & 2) */
+#sdWin{
+  overflow:visible !important;
+  max-height:none !important;
+  padding:38px 16px 18px !important;
+  margin-top:24px !important;
+}
+#sdBody{
+  max-height:66vh !important;
+  overflow-y:auto !important;
+  padding-top:10px !important;
+  padding-right:4px !important;
+}
+#sdRibbon{
+  top:-22px !important;
+  z-index:10 !important;
+}
+#sdClose{
+  top:10px !important;
+  right:10px !important;
+  z-index:10 !important;
+}
+.sd-tabs{
+  margin-top:4px !important;
+  margin-bottom:14px !important;
+}
+
+/* 2. Tape on top instead of silver pins for:
+      - Journal board cards (.j-card) (pic 3)
+      - Today's quests board ONLY (#quests > .box:nth-of-type(2)) (pic 4)
+      - Daily Bundle board (#farmBundleCard) (pic 5)
+      Keep metal pins for the rest (#quests > .box:nth-of-type(1), (3), (4)) */
+.j-card{
+  position:relative !important;
+  margin-top:14px !important;
+  padding-top:18px !important;
+}
+.j-card::before{
+  content:"" !important;
+  position:absolute !important;
+  top:-9px !important;
+  left:50% !important;
+  transform:translateX(-50%) rotate(-2deg) !important;
+  width:56px !important;
+  height:16px !important;
+  background:rgba(232,216,178,.88) !important;
+  border:1px solid #9c8256 !important;
+  box-shadow:0 1px 2px #0003 !important;
+  pointer-events:none !important;
+  z-index:2 !important;
+}
+
+#quests > .box:nth-of-type(2)::before{
+  content:"" !important;
+  position:absolute !important;
+  top:-9px !important;
+  left:50% !important;
+  right:auto !important;
+  transform:translateX(-50%) rotate(-2deg) !important;
+  width:56px !important;
+  height:16px !important;
+  border-radius:0 !important;
+  background:rgba(232,216,178,.88) !important;
+  border:1px solid #9c8256 !important;
+  box-shadow:0 1px 2px #0003 !important;
+}
+#quests > .box:nth-of-type(2)::after{
+  content:none !important;
+  display:none !important;
+}
+
+#farmBundleCard::before{
+  content:"" !important;
+  position:absolute !important;
+  top:-9px !important;
+  left:50% !important;
+  right:auto !important;
+  transform:translateX(-50%) rotate(-2deg) !important;
+  width:56px !important;
+  height:16px !important;
+  border-radius:0 !important;
+  background:rgba(232,216,178,.88) !important;
+  border:1px solid #9c8256 !important;
+  box-shadow:0 1px 2px #0003 !important;
+}
+#farmBundleCard::after{
+  content:none !important;
+  display:none !important;
+}
+
+/* 3. Horizontal lined-paper stripes on ALL Study tab boxes (matching box 2) */
+#quests > .box{
+  background:repeating-linear-gradient(0deg,#edd08d 0 28px,#d9b468 28px 29px) !important;
+}
+
+/* 4. Dark green outline on checked green MCQ/Big quest boxes (matching active paper cards) */
+#quests .q[aria-pressed=true],
+#quests .big[aria-pressed=true]{
+  background:#9fd86b !important;
+  border-color:#2d6a1f !important;
+  box-shadow:inset 0 0 0 2px #4c9c35, 0 3px 0 #2d6a1f !important;
+}
+</style>
 </body></html>
