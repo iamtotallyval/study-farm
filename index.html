@@ -2026,8 +2026,10 @@ scene = function() {
       }
     });
     drawTimeTinted(() => HD.penFront());
-    // Re-stamp 'Animal pen' cleanly below the pen so it never collides with animals
+    // Re-stamp 'Home', 'Animal pen', and 'Pond' above the dusk/night tint
+    word('Home', 60, 126);
     word('Animal pen', 395, 126);
+    word('Pond', 405, 286);
 
     // 2. Outside: draw NPCs on top of path/trees/rocks
     folk.forEach(([n, x, y, , h, s, p], i) => {
