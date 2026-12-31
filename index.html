@@ -608,7 +608,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 requestAnimationFrame(frame);
 show('quests');setSeason(season);try{draw()}catch(e){console.error('draw error:',e)}
 </script><script>
-const G=$('scene'),X=G.getContext('2d');G.width=960;G.height=940;G.style.aspectRatio='480/470';S.field=S.field||0;
+const G=$('scene');let X=G.getContext('2d');G.width=960;G.height=940;G.style.aspectRatio='480/470';S.field=S.field||0;
 const pets={Cat:[200,250],Dog:[290,250]},tree=(x,y,c)=>{const B=[[15,7,12],[6,15,10],[24,15,10],[15,18,13]],hit=(i,j)=>B.some(([a,b,r])=>(i-a)**2+(j-b)**2<=r*r);
 E('#0003',x-2,y+39,34,10);R('#3f220e',x+10,y+22,10,24);R('#8a5328',x+12,y+22,6,23);R('#b0743c',x+12,y+24,2,19);R('#3f220e',x+7,y+43,16,3);
 for(let j=-6;j<32;j+=2)for(let i=-4;i<34;i+=2){if(!hit(i+1,j+1))continue;const edge=!hit(i-1,j+1)||!hit(i+3,j+1)||!hit(i+1,j-1)||!hit(i+1,j+3);
@@ -643,6 +643,30 @@ function levelUp(){S.lv=S.lv||1;const l=level();if(l<=S.lv)return;let g=0,t=[];w
 function milestones(){const l=level();menu('🏆 '+TITLE[Math.floor(l/5)]+' · Lv '+l,Array.from({length:79},(_,i)=>i+2).map(n=>[(n<=l?'✅ ':'🔒 ')+'Lv '+n+': '+reward_of(n),()=>{},true]))}
 const R=(c,x,y,w,h)=>{X.fillStyle=c;X.fillRect(x,y,w,h)};
 const E=(c,x,y,w,h)=>{for(let j=0;j<h;j++){const d=(j+.5)/h*2-1,r=Math.round(Math.sqrt(1-d*d)*w/2);R(c,x+w/2-r,y+j,r*2,1)}};
+const _timeTint=()=>{const h=new Date().getHours();return h>=17&&h<19?'#ff8a3026':(h>=19||h<6?'#141a4a55':'')};
+const _tintC=document.createElement('canvas');_tintC.width=960;_tintC.height=940;const _tintX=_tintC.getContext('2d');
+const drawTimeTinted=fn=>{
+  const tint=_timeTint();
+  if(!tint){fn();return}
+  const orig=X;
+  _tintX.setTransform(1,0,0,1,0,0);
+  _tintX.globalCompositeOperation='source-over';
+  _tintX.globalAlpha=1;
+  _tintX.clearRect(0,0,960,940);
+  _tintX.setTransform(2,0,0,2,0,140);
+  _tintX.imageSmoothingEnabled=false;
+  X=_tintX;
+  try{fn()}finally{X=orig}
+  _tintX.setTransform(1,0,0,1,0,0);
+  _tintX.globalCompositeOperation='source-atop';
+  _tintX.fillStyle=tint;
+  _tintX.fillRect(0,0,960,940);
+  _tintX.globalCompositeOperation='source-over';
+  orig.save();
+  orig.setTransform(1,0,0,1,0,0);
+  orig.drawImage(_tintC,0,0);
+  orig.restore();
+};
 var HIDE=false;const word=(t,x,y)=>{if(HIDE&&(t===S.me||Object.values(S.names||{}).includes(t.replace(/ ♥$/,''))||['Ms. Cherry','Volt','Pi','Cat','Dog'].includes(t.replace(/ ♥$/,''))))return;X.font='13px "Pixelify Sans",monospace';X.textAlign='center';X.strokeStyle='#3d1b08';X.lineWidth=3;X.lineJoin='round';X.strokeText(t,x,y);X.fillStyle='#fff';X.fillText(t,x,y)};
 const OUT=[['Overalls',1],['Dress',2],['Hoodie',4],['Wizard hat',6],['Flower crown',8],['Hero cape',15],['Royal crown',25],['Golden outfit',50]];
 function person(x,y,hair,shirt,pants,hat,style,step){if(HIDE)return;
@@ -775,7 +799,7 @@ HD.sakura=(x,y)=>{E('#ff9fc455',x-8,y+40,56,12);E('#0003',x-2,y+39,42,9);R('#3f2
 HD.pen=()=>{R('#3f220e',329,47,136,60);R('#c99a5b',331,49,132,56);for(let i=0;i<90;i++){const x=332+rnd(i)*126,y=50+rnd(i+9)*52;R(i%3?'#b9854a':'#e8c386',x,y,5,2)}
 const rail=(x,y,w)=>{R('#3f220e',x,y-1,w,6);R('#b0743c',x,y,w,4);R('#d9a066',x,y,w,1)},post=(x,y)=>{R('#0003',x-1,y+17,11,4);R('#3f220e',x-1,y-1,10,20);R('#a86c38',x,y,8,18);R('#d9a066',x+1,y+1,2,16);R('#6e3a12',x+6,y,2,18);R('#e8c386',x,y,8,3)},
 row=y=>{rail(328,y+3,138);rail(328,y+11,138);for(let i=0;i<8;i++)post(325+i*19,y)};
-row(34);[325,458].forEach(x=>{R('#3f220e',x+1,50,6,48);R('#b0743c',x+2,50,4,48);[52,72].forEach(y=>post(x,y))});HD.penFront()};
+row(34);[325,458].forEach(x=>{R('#3f220e',x+1,50,6,48);R('#b0743c',x+2,50,4,48);[52,72].forEach(y=>post(x,y))})};
 HD.penFront=()=>{const rail=y=>{R('#3f220e',328,y-1,138,6);R('#b0743c',328,y,138,4);R('#d9a066',328,y,138,1)};rail(95);rail(103);for(let i=0;i<8;i++){const x=325+i*19;R('#0003',x-1,109,11,4);R('#3f220e',x-1,91,10,20);R('#a86c38',x,92,8,18);R('#d9a066',x+1,93,2,16);R('#6e3a12',x+6,92,2,18);R('#e8c386',x,92,8,3)}};
 const GROUND={};
 const rnd=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
@@ -1711,13 +1735,15 @@ scene = function() {
     // Glowing windowpane + flowerbox
     R(night ? '#ffe58a' : '#bfe8ff', 31, 61, 14, 14);
     R('#53240c', 37, 61, 2, 14); R('#53240c', 31, 67, 14, 2);
-    if (S.home >= 1) {
-      R('#8a5328', 28, 75, 20, 4);
-      R('#ff6b8b', 30, 72, 4, 4); R('#ffd23f', 36, 72, 4, 4); R('#ff6b8b', 42, 72, 4, 4);
-    }
-    // Stone doorstep + welcome mat
-    R('#8a8e96', 54, 110, 34, 6);
-    R('#c84b31', 60, 112, 22, 4);
+    drawTimeTinted(() => {
+      if (S.home >= 1) {
+        R('#8a5328', 28, 75, 20, 4);
+        R('#ff6b8b', 30, 72, 4, 4); R('#ffd23f', 36, 72, 4, 4); R('#ff6b8b', 42, 72, 4, 4);
+      }
+      // Stone doorstep + welcome mat
+      R('#8a8e96', 54, 110, 34, 6);
+      R('#c84b31', 60, 112, 22, 4);
+    });
 
     // --- Detailed Animal Coop & Pen (Outside) ---
     const isBig = S.barnLv >= 1;
@@ -1726,42 +1752,41 @@ scene = function() {
     
     
     
-    // Grass tufts inside pen
-    R('#2f8a35', penX + 12, 58, 3, 5); R('#2f8a35', penX + 16, 56, 3, 7);
-    R('#2f8a35', penX + 42, 84, 3, 5); R('#2f8a35', penX + 46, 82, 3, 7);
-    HD.bales(penX - 26, 84);
-    HD.trough(penX + 14, 48, '#5bb8e8');
-    // Barn loft window & white trim
-    
+    drawTimeTinted(() => {
+      // Grass tufts inside pen
+      R('#2f8a35', penX + 12, 58, 3, 5); R('#2f8a35', penX + 16, 56, 3, 7);
+      R('#2f8a35', penX + 42, 84, 3, 5); R('#2f8a35', penX + 46, 82, 3, 7);
+      HD.bales(penX - 26, 84);
+      HD.trough(penX + 14, 48, '#5bb8e8');
+      if (isBig) {
+        // Second feed trough
+        HD.trough(penX + 44, 50, '#d99a1b');
+      }
+      // Lv 7: Bluebell flowerbed next to path
+      if (L >= 7) {
+        R('#2f7a33', 2, 284, 30, 12);
+        [6, 14, 22, 28].forEach(bx => R('#5bb8e8', bx, 286, 4, 5));
+      }
+      // Lv 14: Wooden mailbox with red flag by house
+      if (L >= 14) {
+        HD.mailbox();
+      }
+      // Lv 22: Stone well near the pond
+      if (L >= 22) {
+        HD.well(250, 100);
+      }
+    });
     if (isBig) {
-      // Glowing hanging lantern on barn front
+      // Glowing hanging lantern on barn front (untinted so it glows warmly)
       R('#53240c', 410, 38, 2, 6);
       E('#ffd23f55', 402, 40, 18, 18);
       R('#ffd23f', 408, 44, 6, 8);
-      // Second feed trough + flowers along fence
-      HD.trough(penX + 44, 50, '#d99a1b');
-      
     }
-
-    // --- New Level Milestones ---
-    // Lv 3: Tiny garden lantern on porch
+    // Lv 3: Tiny garden lantern on porch (untinted so it glows warmly)
     if (L >= 3) {
       R('#53240c', 88, 86, 4, 16);
       E('#ffd23f55', 82, 80, 16, 16);
       R('#ffd23f', 87, 84, 6, 6);
-    }
-    // Lv 7: Bluebell flowerbed next to path
-    if (L >= 7) {
-      R('#2f7a33', 100, 250, 0, 0); R('#2f7a33', 2, 284, 30, 12);
-      [6, 14, 22, 28].forEach(bx => R('#5bb8e8', bx, 286, 4, 5));
-    }
-    // Lv 14: Wooden mailbox with red flag by house
-    if (L >= 14) {
-      HD.mailbox();
-    }
-    // Lv 22: Stone well near the pond
-    if (L >= 22) {
-      HD.well(250, 100);
     }
   }
   X.restore();
@@ -1998,7 +2023,7 @@ scene = function() {
         word('!', ax + 14, ay - 4);
       }
     });
-    HD.penFront();
+    drawTimeTinted(() => HD.penFront());
     // Re-stamp 'Animal pen' cleanly below the pen so it never collides with animals
     word('Animal pen', 395, 126);
 
@@ -2501,16 +2526,21 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e
           R('#5bb8e8', px+29, py+19, 4, 4);
         }
       });
-      // New Overworld Decorations (non-overlapping coordinates)
-      if(S.overDeco.includes('bench')) HD.bench(184,285);
-      if(S.overDeco.includes('beehive')) HD.beehive(386,148);
-      if(S.overDeco.includes('scarecrow')) HD.scarecrow(18,154);
-      if(S.overDeco.includes('picnic')) HD.picnic(108,284);
+      // New Overworld Decorations (pixel-masked dusk/night tint, no rectangular boxes)
+      drawTimeTinted(() => {
+        if(S.overDeco.includes('bench')) HD.bench(184,285);
+        if(S.overDeco.includes('beehive')) HD.beehive(386,148);
+        if(S.overDeco.includes('scarecrow')) HD.scarecrow(18,154);
+        if(S.overDeco.includes('picnic')) HD.picnic(108,284);
+        if(S.overDeco.includes('torii')) HD.torii(144,246);
+        if(S.overDeco.includes('sakura_tree')) HD.sakura(434, 134);
+        if(S.overDeco.includes('stones')) HD.stones([[192,348],[204,358],[214,370]]);
+        if(S.overDeco.includes('gazebo')) HD.gazebo(236,341);
+      });
+      if(S.overDeco.includes('sakura_tree') && _timeTint()){
+        [[2,25],[33,26]].forEach(([a,b])=>{E('#ffd23f33',434+a-3,134+b-3,13,14);R('#ffe58a',434+a+2,134+b+3,3,4)});
+      }
       if(S.overDeco.includes('firepit')) HD.firepit(196,318);
-      if(S.overDeco.includes('torii')) HD.torii(144,246);
-      if(S.overDeco.includes('sakura_tree')){ HD.sakura(434, 134); }
-      if(S.overDeco.includes('stones')) HD.stones([[192,348],[204,358],[214,370]]);
-      if(S.overDeco.includes('gazebo')) HD.gazebo(236,341);
 
       // Duck in pond
       if(S.own.includes('Duck')){
@@ -2686,7 +2716,7 @@ function decos(){const h=n=>hearts(n),b=HD.box,o=HD.ball;
 const prevScene=scene;
 scene=function(){prevScene();X.save();X.setTransform(2,0,0,2,0,140);
  if(inside){}else{
-  b0();decos();
+  drawTimeTinted(()=>{b0();decos()});
   if(!focusing()){if(S.mail.length)word('!',147,102);folk.forEach(([n,x,y])=>{if(!fr(n).day.req)word('!',x+38,y+10)})}}
  const x=Math.round(me.x),y=Math.round(me.y);
  if(fr('Ms. Cherry').wear&&hearts('Ms. Cherry')>=8){HD.ball('#ff6b8b',x+4,y+7,7,5);HD.ball('#ff6b8b',x+12,y+7,7,5);R('#c43e6c',x+10,y+8,3,4)}
@@ -2890,49 +2920,13 @@ renderCollection();
 </script>
 
 <script>
-// === Final Polish: Night Tint for Circled Props, Top-Layer Weather, Skill Tree & Daily Bundle (Farm tab) ===
+// === Final Polish: Top-Layer Weather, Skill Tree & Daily Bundle (Farm tab) ===
 (()=>{
-  // 1) Re-apply dusk/night tint to the circled props drawn in later overlays,
-  //    then draw weather particles on the very top layer so nothing covers them.
+  // 1) Draw weather particles on the very top layer so nothing covers them.
+  //    (Prop dusk/night tinting is now pixel-masked via drawTimeTinted — no rectangular boxes.)
   const _lastScene = scene;
   scene = function(){
     _lastScene();
-    const h = new Date().getHours();
-    const dusk = h >= 17 && h < 19;
-    const night = h >= 19 || h < 6;
-    if(!inside && (dusk || night)){
-      X.save();
-      X.setTransform(2, 0, 0, 2, 0, 140);
-      const tint = dusk ? '#ff8a3026' : '#141a4a55';
-      // Animal pen front fence
-      R(tint, 325, 91, 143, 24);
-      // Pen trough(s)
-      R(tint, 330, 46, 80, 18);
-      // Hay bales next to pen
-      R(tint, 290, 82, 34, 18);
-      // Bluebell flowerbed (bottom left)
-      R(tint, 2, 282, 32, 16);
-      // Picnic blanket
-      R(tint, 104, 280, 52, 36);
-      X.restore();
-    }
-    if(!inside && (dusk || night)){
-      const tint = night ? '#141a4a55' : '#ff8a3026';
-      const isBig = (S.barnLv || 0) >= 1;
-      const penX = isBig ? 318 : 326;
-      X.save();
-      X.setTransform(2, 0, 0, 2, 0, 140);
-      // Front animal pen fence
-      R(tint, 324, 91, 144, 21);
-      // Hay bales
-      R(tint, penX - 28, 83, 22, 15);
-      // Feed troughs
-      R(tint, penX + 13, 47, 24, 12);
-      if(isBig) R(tint, penX + 43, 49, 24, 12);
-      // Picnic blanket
-      if(S.overDeco && S.overDeco.includes('picnic')) R(tint, 108, 284, 44, 30);
-      X.restore();
-    }
 
     // Very top layer: weather particles
     if(!inside && S.wx && S.wx !== 'off'){
