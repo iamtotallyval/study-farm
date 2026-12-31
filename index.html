@@ -2489,11 +2489,6 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e
       if(S.deco.firerug){
         HD.firerug(SPOT.firerug[3][S.deco.firerug - 1]);
       }
-      // Keep Farmer drawn on top of desk, rug & other house decor
-      const _w = me.x !== me.tx || me.y !== me.ty;
-      const _step = _w ? Math.floor(clock / 160) % 2 * 2 : 0;
-      person(Math.round(me.x), Math.round(me.y), col('h'), col('S'), col('P'), col('H'), S.look.o || 0, _step);
-      word(S.me, me.x + 16, me.y - 6);
     } else {
       // Per-plot Fertilizer sparkle & Auto-Sprinkler icon
       S.plots.forEach((p, i) => {
@@ -2905,6 +2900,39 @@ renderCollection();
     const h = new Date().getHours();
     const dusk = h >= 17 && h < 19;
     const night = h >= 19 || h < 6;
+    if(!inside && (dusk || night)){
+      X.save();
+      X.setTransform(2, 0, 0, 2, 0, 140);
+      const tint = dusk ? '#ff8a3026' : '#141a4a55';
+      // Animal pen front fence
+      R(tint, 325, 91, 143, 24);
+      // Pen trough(s)
+      R(tint, 330, 46, 80, 18);
+      // Hay bales next to pen
+      R(tint, 290, 82, 34, 18);
+      // Bluebell flowerbed (bottom left)
+      R(tint, 2, 282, 32, 16);
+      // Picnic blanket
+      R(tint, 104, 280, 52, 36);
+      X.restore();
+    }
+    if(!inside && (dusk || night)){
+      const tint = night ? '#141a4a55' : '#ff8a3026';
+      const isBig = (S.barnLv || 0) >= 1;
+      const penX = isBig ? 318 : 326;
+      X.save();
+      X.setTransform(2, 0, 0, 2, 0, 140);
+      // Front animal pen fence
+      R(tint, 324, 91, 144, 21);
+      // Hay bales
+      R(tint, penX - 28, 83, 22, 15);
+      // Feed troughs
+      R(tint, penX + 13, 47, 24, 12);
+      if(isBig) R(tint, penX + 43, 49, 24, 12);
+      // Picnic blanket
+      if(S.overDeco && S.overDeco.includes('picnic')) R(tint, 108, 284, 44, 30);
+      X.restore();
+    }
 
     // Very top layer: weather particles
     if(!inside && S.wx && S.wx !== 'off'){
@@ -3127,8 +3155,8 @@ renderCollection();
   if (typeof crop === 'function') {
     const _prevCropVis = crop;
     crop = function(g, n, x, y, v) {
-      const tr = g.getTransform ? g.getTransform() : { e: 0, f: 0 };
-      const sway = (!S.still) ? Math.round(Math.sin(clock / 650 + (tr.e + x) * 0.08 + (tr.f + y) * 0.05)) : 0;
+      const tall = n === 'Corn' || n === 'Sunflower' || n === 'Wheat';
+      const sway = (tall && !S.still) ? Math.round(Math.sin(clock / 650 + x * 0.25 + y * 0.15)) : 0;
       if (sway) {
         g.save();
         g.translate(sway, 0);
@@ -3828,7 +3856,6 @@ renderCollection();
 })();
 </script>
 
-
 <style id="quest-board-yellow-patch">
 /* Wooden plank Quest Board style on Farm tab Daily Bundle too */
 #farmBundleBoard{
@@ -3854,8 +3881,8 @@ renderCollection();
 #farmBundleCard{
   background:linear-gradient(180deg,#eed08e 0%,#dfba6e 100%) !important;
   border:3px solid #4a1f06 !important;
-  border-radius:2px !important;
-  box-shadow:inset 0 0 18px #b5843866, 3px 5px 0 #0005 !important;
+  border-radius:4px !important;
+  box-shadow:inset 0 0 0 3px #c89347, inset 0 0 18px #b5843866, 3px 5px 0 #0005 !important;
   padding:20px 14px 14px !important;
 }
 #farmBundleCard::before{
@@ -3872,21 +3899,30 @@ renderCollection();
   border:2px solid #2b1407; box-shadow:0 2px 3px #0007; pointer-events:none;
 }
 
-/* Warm aged/old parchment yellow for ALL quest boards & cards (no paper white) */
+/* Warm aged/old parchment yellow for ALL quest boards & cards (with legacy inner edge) */
 #quests > .box{
   background:linear-gradient(180deg,#eed08e 0%,#dfba6e 100%) !important;
-  box-shadow:inset 0 0 18px #b5843866, 3px 5px 0 #0005 !important;
+  border-radius:4px !important;
+  box-shadow:inset 0 0 0 3px #c89347, inset 0 0 18px #b5843866, 3px 5px 0 #0005 !important;
 }
 #quests > .box:nth-of-type(2){
   background:repeating-linear-gradient(0deg,#edd08d 0 28px,#d9b468 28px 29px) !important;
+  box-shadow:inset 0 0 0 3px #c89347, inset 0 0 18px #b5843866, 3px 5px 0 #0005 !important;
 }
 .j-card{
   background:linear-gradient(180deg,#eed08e 0%,#dfba6e 100%) !important;
+  border-radius:4px !important;
+  box-shadow:inset 0 0 0 3px #c89347, inset 0 0 14px #b5843855, 0 0 0 2px #3f1d08 !important;
 }
 .sd-order-card{
   background:linear-gradient(180deg,#eed08e 0%,#dfba6e 100%) !important;
+  border-radius:4px !important;
+  box-shadow:inset 0 0 0 3px #c89347, inset 0 0 14px #b5843855, 3px 5px 0 #0006 !important;
 }
-#quests .cards button, #quests .q, #quests .big, #bossBox, #hwBox, .j-reward-box{
+#quests .cards button, #quests .q, #quests .big{
+  background:#fff4d6 !important;
+}
+#bossBox, #hwBox, .j-reward-box{
   background:#e8c57b !important;
 }
 #quests .cards button[aria-current=true], #quests .q[aria-pressed=true], #quests .big[aria-pressed=true]{
