@@ -1720,6 +1720,8 @@ scene = function() {
     R('#ffffff22', tx + 8, ty + 6, 4, th - 18);
     R('#ffffff18', tx + 15, ty + 6, 2, th - 26);
     word(isDeluxe ? 'Deluxe Aquarium' : 'Fish tank', tx + tw / 2, ty - 6);
+    // Keep table, chairs, and cups above the aquarium shadow
+    HD.table();
   } else {
     // --- Detailed House Exterior Overlays ---
     const hw = [76, 96, 120][S.home];
@@ -2514,6 +2516,16 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e
       if(S.deco.firerug){
         HD.firerug(SPOT.firerug[3][S.deco.firerug - 1]);
       }
+      // Redraw indoor pets and farmer on top of the desk & fireplace rug
+      ['Cat', 'Dog'].filter(n => S.own.includes(n)).forEach((n, i) => {
+        const lx = 140 + i * 230, ly = 340;
+        sprite(X, n, lx, ly, 3);
+        word(label(n), lx + 15, ly - 4);
+      });
+      const w = me.x !== me.tx || me.y !== me.ty;
+      const step = w ? Math.floor(clock / 160) % 2 * 2 : 0;
+      person(Math.round(me.x), Math.round(me.y), col('h'), col('S'), col('P'), col('H'), S.look.o || 0, step);
+      word(S.me, me.x + 16, me.y - 6);
     } else {
       // Per-plot Fertilizer sparkle & Auto-Sprinkler icon
       S.plots.forEach((p, i) => {
