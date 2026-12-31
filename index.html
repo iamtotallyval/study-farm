@@ -1335,7 +1335,7 @@ const sfxBtn = btn(sfxRow, '', () => {
   if (S.sfx) sfx('coin');
 });
 function updateSfxBtn() {
-  sfxBtn.textContent = S.sfx ? '🔊 Pixel SFX: On' : '🔇 Pixel SFX: Off';
+  sfxBtn.textContent = S.sfx ? '🔊 Farm sounds: On' : '🔇 Farm sounds: Off';
   sfxBtn.setAttribute('aria-pressed', !!S.sfx);
 }
 updateSfxBtn();
@@ -1536,7 +1536,7 @@ S.barnLv = S.barnLv || 0;
 Object.assign(BIG, {
   3: 'Porch lantern unlocked',
   7: 'Bluebell flowerbed unlocked',
-  14: 'Wooden mailbox unlocked',
+  14: 'Fresh coat for your mailbox',
   22: 'Stone well unlocked'
 });
 
@@ -2551,12 +2551,139 @@ const r=el.getBoundingClientRect(),t=document.createElement('div');t.className='
 document.addEventListener('click',e=>{const b=e.target.closest('#mcq button.q,#big button.big,#hw button.q');if(!b||b.getAttribute('aria-pressed')==='true')return;
 if(b.closest('#hw')){const k=S.hw.find(x=>x.id===S.open);if(!k)return;const before=hwHp(k),n=[...b.parentNode.children].indexOf(b)+1,gold5=!k.paid.includes(n),r=b.getBoundingClientRect();
 setTimeout(()=>{hitFX($('hwMob'),before-hwHp(k));if(typeof sfx==='function')sfx('coin');
-if(gold5){const t=document.createElement('div');t.className='fx-toast';t.textContent='+5g';t.style.left=r.left+r.width/2+'px';t.style.top=r.top-6+'px';document.body.append(t);setTimeout(()=>t.remove(),880)}
+if(gold5){const t=document.createElement('div');t.className='fx-toast';t.textContent='+'+(S.lastHwGold||5)+'g';t.style.left=r.left+r.width/2+'px';t.style.top=r.top-6+'px';document.body.append(t);setTimeout(()=>t.remove(),880)}
 if(k.done.length===k.t){S.bestiary=S.bestiary||{};const bm=mobOf(k);S.bestiary[bm[0]]=(S.bestiary[bm[0]]||0)+1;save();renderCollection();pop('👾 Mob defeated!',k.n+' complete!')}})}
 else{const p=S.p[S.cur],before=100-points(p);setTimeout(()=>hitFX($('bossC'),before-(100-points(p))))}},true);
 draw();
 </script>
 <script>
 tick();setInterval(()=>{try{tick()}catch(e){console.error('tick error:',e)}},500);
+</script>
+<script>
+// ===== Farm life: day bar, mailbox, bed summary, soft sounds, villager friendship, homework extras =====
+(()=>{
+const SUB={'⚗️':'chem','🧲':'physics','📐':'math'};
+const V={
+ 'Ms. Cherry':{k:'⚗️',acc:'Cherry ribbon',deco:'Potion shelf',big:'Bubbling cauldron',
+  lines:[["Lovely day for a titration, isn't it?","Label your units, dear.","Small steps still count.","Don't forget to drink some water."],["I saved you a seat in my lab.","Your chemistry is really brewing now!","Stuck on moles? One line at a time.","I like seeing you around."],["You're like family on this farm.","Remember your first question? Look at you now.","I brewed tea, just for you.","Whatever the mark, I'm proud of your effort."]]},
+ 'Volt':{k:'🧲',acc:'Lab goggles',deco:'Spark coil',big:'Storm orb',
+  lines:[["Draw the forces first. Always.","Hey. Charged up today?","A diagram beats guessing.","Short breaks keep the circuits cool."],["You're picking up momentum!","I fixed the coil. Mostly.","Check your significant figures, partner.","Good to see you!"],["Best lab partner I've had.","You make hard physics look calm.","The sky's nice tonight. Rest a bit too.","I always save you the good magnet."]]},
+ 'Pi':{k:'📐',acc:'Star glasses',deco:'Chalkboard',big:'Sundial',
+  lines:[["Hi! Show your working, okay?","One question at a time. Then one more.","Sketch the graph first!","Mistakes are just data."],["I counted: you're getting better.","Want to hear my favourite number?","You solved that faster than last week!","I drew you a little spiral."],["My favourite study buddy!","You never give up on the tricky ones.","Friendship is one thing that keeps adding up.","Rest counts too, you know."]]}};
+const NAMES=Object.keys(V),MAX=2500,STEP=250;
+const day=()=>new Date().toDateString(),seed=t=>[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),snd=t=>{if(typeof sfx==='function')sfx(t)};
+const fr=n=>{const f=S.fr[n]=S.fr[n]||{p:0,seen:[],got:{},wear:0};if(!f.day||f.day.d!==day())f.day={d:day(),q:0,chat:0,req:0};return f};
+const hearts=n=>Math.floor(fr(n).p/STEP);
+const mail=(from,body,extra={})=>{S.mail.push({from,body,...extra});if(S.mail.length>40)S.mail.shift()};
+S.mail=S.mail||[];S.fr=S.fr||{};
+if(!S.life){S.life=1;(S.hw||[]).forEach(k=>{if(k.done.length>=k.t)k.gifted=1});save()}
+
+const keys=()=>{const d=today();return[...d.m,...d.b]};
+const subjectOf=key=>{const id=key.slice(0,key.lastIndexOf(':'));const p=S.p.find(x=>x.id===id);if(p)return p.k;const h=(S.hw||[]).find(x=>x.id===id);return h?h.sub:''};
+const ticked=k=>keys().filter(x=>subjectOf(x)===k).length;
+const want=n=>3+seed(day()+n)%4;
+
+function gainPts(n,pts){const f=fr(n),before=hearts(n);f.p=Math.min(MAX,f.p+pts);const d=today();d.hp=(d.hp||0)+pts;
+ for(let h=before+1;h<=hearts(n);h++){snd('heart');if(h===2)mail(n,'Two hearts! Here are some seeds for your farm.',{seed:1});
+  else if(h===4)mail(n,'Four hearts! A little something for you.',{g:150});
+  else if(h===6)mail(n,'Six hearts! I put a '+V[n].deco.toLowerCase()+' on your farm.');
+  else if(h===8)mail(n,'Eight hearts! I made you a gift: '+V[n].acc.toLowerCase()+'. Tap me to wear it.');
+  else if(h===10)mail(n,'Ten hearts. Thank you for letting me be part of your study days. Look for the '+V[n].big.toLowerCase()+' on your farm.',{g:500})}}
+
+function sync(){let ch=false;const d=today();if(d.e0===undefined){d.e0=earned();ch=true}
+ if(S.mday!==day()){S.mday=day();const d2=seed(day());mail('Farm post',['Today’s goal: tick 10 questions. You can do it!','Today’s goal: one focus session before lunch or dinner.','Today’s goal: finish one homework task.','Today’s goal: revisit a question you found hard.'][d2%4],{g:10+d2%16});ch=true}
+ (S.hw||[]).forEach(k=>{if(k.done.length>=k.t&&!k.gifted){k.gifted=1;mail('Farm post','You finished “'+k.n+'”! Here is your finish bonus.',{g:Math.min(50,10+k.t*2)});snd('mail');ch=true}});
+ NAMES.forEach(n=>{const f=fr(n),sk=V[n].k;keys().forEach(x=>{if(subjectOf(x)!==sk||f.seen.includes(x))return;f.seen.push(x);ch=true;if(f.day.q<10){f.day.q++;gainPts(n,1)}})});
+ if(ch)save()}
+
+// ---- small popup built on the existing menu ----
+function card(title,texts,list,node){menu(title,list);const o=$('opts'),first=o.firstChild;if(node)o.insertBefore(node,first);texts.forEach(t=>{const e=document.createElement('div');e.className='lifeText';e.textContent=t;o.insertBefore(e,first)})}
+
+function openMail(){const m=S.mail[0];if(!m)return card('📫 Mailbox',['No new letters. Come back tomorrow!'],[]);
+ const gifts=[m.g?'💰 '+m.g+'g':'',m.seed?'🌱 Free seeds':''].filter(Boolean).join(' · ');snd('mail');
+ card('💌 From '+m.from,[m.body,...(gifts?[gifts]:[]),...(S.mail.length>1?[(S.mail.length-1)+' more waiting']:[])],[[gifts?'Collect':'Keep it in my heart',()=>{mark();S.mail.shift();if(m.g){S.bonus+=m.g;snd('coin')}
+  if(m.seed){const i=S.plots.findIndex(p=>!p.c),all=Object.keys(CROPS),c=all[seed(day()+m.from)%8];if(i>=0){S.plots[i]={c,at:S.grow??S.ticks};snd('harvest')}else S.bonus+=CROPS[c][1]}
+  save();draw();if(S.mail.length)openMail();else shut()}]])}
+
+function summary(){const d=today();snd('page');card('🌙 Today so far',['✅ Questions ticked: '+keys().length,'⏱️ Focus sessions: '+d.f+' ('+(d.min||0)+' min)','💰 Gold earned: '+Math.max(0,earned()-(d.e0??earned()))+'g','♥ Friendship gained: '+(d.hp||0)],[])}
+
+function talk(n){const f=fr(n),v=V[n];if(!f.day.chat){f.day.chat=1;gainPts(n,5);save();draw()}
+ const h=hearts(n),tier=h>=7?2:h>=3?1:0,line=v.lines[tier][seed(day()+n)%4],need=want(n),have=ticked(v.k),f0=folk.find(x=>x[0]===n);
+ const pic=document.createElement('canvas');pic.width=128;pic.height=112;pic.className='portrait';const g=pic.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(G,f0[1]*2,f0[2]*2+140,64,56,0,0,128,112);
+ snd('pop');const list=[];
+ if(!f.day.req)list.push([have>=need?'🎁 Hand in request (+20 ♥ points, 25g)':'📝 '+need+' '+SUB[v.k]+' questions today ('+have+'/'+need+')',()=>{f.day.req=1;S.bonus+=25;gainPts(n,20);save();draw();snd('coin');talk(n)},have<need]);
+ else list.push(['✔ Today’s request done',shut,true]);
+ list.push(['📜 Open '+SUB[v.k]+' quests',()=>{const i=S.p.findIndex(p=>p.k===v.k&&!full(p));if(i>=0){S.cur=i;save();draw()}shut();open('quests')}]);
+ if(h>=8)list.push([(f.wear?'Take off ':'Wear ')+v.acc.toLowerCase(),()=>{f.wear=f.wear?0:1;save();draw();talk(n)}]);
+ card(n,['♥'.repeat(h)+'♡'.repeat(10-h),h>=10?'Best friends!':(f.p%STEP)+'/'+STEP+' to next heart','“'+line+'”'],list,pic)}
+
+// ---- clicks: mailbox, bed, villagers ----
+const prevClick=G.onclick;
+G.onclick=function(e){if(!focusing()&&!pressed){const r=G.getBoundingClientRect(),s=Math.min(r.width/480,r.height/470),x=(e.clientX-r.left-(r.width-480*s)/2)/s,y=(e.clientY-r.top-(r.height-470*s)/2)/s-70,near=(a,b,c,d)=>x>=a&&x<=a+c&&y>=b&&y<=b+d;
+ if(inside){if(near(12,298,92,94))return walk(128,370,summary)}
+ else{if(near(134,100,28,36))return walk(150,184,openMail);
+  for(const[n,a,b]of folk)if(near(a,b-15,34,64))return walk(a+44,b+44,()=>talk(n))}}
+ return prevClick.call(this,e)};
+
+// ---- drawing: signals, heart decorations, outfit items ----
+function decos(){const h=n=>hearts(n),b=HD.box,o=HD.ball;
+ if(h('Ms. Cherry')>=6){b('#8a5328',68,362,18,3);b('#8a5328',68,374,18,3);b('#6e3a12',69,365,2,12);b('#6e3a12',83,365,2,12);[['#f48fb1',70,355],['#74c24a',76,354],['#8e5bb5',81,356],['#5bb8e8',73,367],['#ffd23f',79,367]].forEach(([c,x,y])=>{o(c,x,y+1,5,6);R('#fff8ea',x+1,y-1,3,2)})}
+ if(h('Volt')>=6){b('#6d655e',132,384,16,5);b('#d99a1b',137,370,6,14);for(let y=372;y<384;y+=3)R('#ffe58a',136,y,8,1);o('#7fe0ff',135,361,10,9);if(S.still||Math.floor(clock/300)%2){R('#fff',132,362,3,1);R('#fff',146,366,3,1)}}
+ if(h('Pi')>=6){b('#8a5328',130,318,22,16);R('#2f5d4a',132,320,18,12);R('#fff8ea',135,323,8,1);R('#fff8ea',137,323,1,7);R('#fff8ea',141,323,1,7);R('#ffd23f',145,328,3,1);b('#6e3a12',133,335,2,6);b('#6e3a12',147,335,2,6)}
+ if(h('Ms. Cherry')>=10){o('#4a4a52',22,136,18,14);E('#b98cff',24,136,14,5);if(!S.still)for(let i=0;i<3;i++)o('#d9c2ff',26+i*4,130-(clock/90+i*7)%14,3,3)}
+ if(h('Volt')>=10){b('#6d655e',342,276,14,6);b('#a9adb8',347,268,4,8);E('#7fe0ff33',338,250,22,22);o('#7fe0ff',343,255,12,12);R('#fff',346,258,3,3)}
+ if(h('Pi')>=10){b('#a9adb8',386,210,6,12);o('#c3c6cf',379,204,20,9);R('#ffd23f',388,198,2,10);R('#8a5328',389,208,8,1)}}
+const prevScene=scene;
+scene=function(){prevScene();X.save();X.setTransform(2,0,0,2,0,140);
+ if(inside){}else{
+  b0();decos();
+  if(!focusing()){if(S.mail.length)word('!',147,102);folk.forEach(([n,x,y])=>{if(!fr(n).day.req)word('!',x+38,y+10)})}}
+ const x=Math.round(me.x),y=Math.round(me.y);
+ if(fr('Ms. Cherry').wear&&hearts('Ms. Cherry')>=8){HD.ball('#ff6b8b',x+4,y+7,7,5);HD.ball('#ff6b8b',x+12,y+7,7,5);R('#c43e6c',x+10,y+8,3,4)}
+ if(fr('Volt').wear&&hearts('Volt')>=8){R('#53240c',x+8,y+14,16,2);HD.box('#7fe0ff',x+10,y+13,5,4);HD.box('#7fe0ff',x+18,y+13,5,4)}
+ if(fr('Pi').wear&&hearts('Pi')>=8){[11,19].forEach(a=>{R('#ffd23f',x+a,y+17,3,6);R('#ffd23f',x+a-1,y+19,5,2)});R('#d99a1b',x+14,y+20,5,1)}
+ X.restore()};
+// mailbox is there from the start
+function b0(){if(level()<14)HD.mailbox()}
+
+// ---- homework: subject tag, edit, hide, finish bonus ----
+const subSel=(value)=>{const s=document.createElement('select');s.setAttribute('aria-label','Subject');[['','No subject'],['⚗️','⚗️ Chem'],['🧲','🧲 Physics'],['📐','📐 Math']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;s.append(o)});s.value=value||'';s.style.width='auto';return s};
+const addSub=subSel('');addSub.id='hsub';$('hq').after(addSub);
+const prevAdd=$('addT').onclick;$('addT').onclick=function(){const n=S.hw.length;prevAdd.call(this);if(S.hw.length>n){S.hw[S.hw.length-1].sub=addSub.value;save();draw()}};
+let showHidden=false;
+function editHw(k){const name=document.createElement('input');name.value=k.n;name.maxLength=60;name.setAttribute('aria-label','Homework name');
+ const num=$('hq').cloneNode(true);num.removeAttribute('id');if(![...num.options].some(o=>+o.value===k.t)){const o=document.createElement('option');o.value=o.textContent=k.t;num.append(o)}num.value=k.t;
+ const due=document.createElement('input');due.type='date';due.value=k.due||'';due.setAttribute('aria-label','Due date');const sub=subSel(k.sub);
+ const form=document.createElement('div');form.className='lifeForm';[['Name',name],['Questions',num],['Due',due],['Subject',sub]].forEach(([t,el])=>{const l=document.createElement('label');l.textContent=t;l.append(el);form.append(l)});
+ card('✏️ Edit homework',[],[['💾 Save',()=>{mark();k.n=name.value.trim()||k.n;k.t=+num.value||k.t;k.due=due.value;k.sub=sub.value;k.done=k.done.filter(x=>x<=k.t);save();draw();shut()}]],form)}
+homework=function(){$('hw').textContent='';S.hw.forEach((k,i)=>{const row=document.createElement('div');row.className='row';if(k.hidden&&!showHidden)row.style.display='none';
+ const b=btn(row,(k.done.length>=k.t?'✅ ':'📝 ')+(k.sub?k.sub+' ':'')+k.n+' · '+k.done.length+'/'+k.t+(k.due?' · due '+k.due:'')+(k.hidden?' (hidden)':''),()=>{S.open=S.open===k.id?0:k.id;S.last='h';save();draw()});b.style.flex=1;b.style.textAlign='left';
+ btn(row,'✏️',()=>editHw(k)).setAttribute('aria-label','Edit');
+ btn(row,k.hidden?'↩️':'✕',()=>{mark();k.hidden=!k.hidden;if(S.open===k.id)S.open=0;save();draw()}).setAttribute('aria-label',k.hidden?'Show again':'Hide');$('hw').append(row);
+ if(S.open!==k.id||(k.hidden&&!showHidden))return;const bar=document.createElement('div'),fill=document.createElement('div'),grid=document.createElement('div');bar.className='bar';fill.className='fill';fill.style.width=k.done.length/k.t*100+'%';bar.append(fill);grid.className='grid';
+ for(let n=1;n<=k.t;n++){const on=k.done.includes(n),q=btn(grid,on?'✔':n,()=>{mark();S.last='h';const d=today(),key=k.id+':'+n;
+  if(on){k.done=k.done.filter(x=>x!==n);d.m=d.m.filter(x=>x!==key)}else{k.done.push(n);if(!d.m.includes(key))d.m.push(key);if(!k.paid.includes(n)){k.paid.push(n);const gold=5+1+Math.floor(Math.random()*3);S.lastHwGold=gold;S.bonus+=gold;S.xpx=(S.xpx||0)+2}reward()}save();draw()});q.className='q';q.setAttribute('aria-pressed',on);q.setAttribute('aria-label','Question '+n)}
+ $('hw').append(bar,grid)});
+ const c=S.hw.filter(k=>k.hidden).length;if(c)btn($('hw'),showHidden?'Put hidden away':'Show hidden ('+c+')',()=>{showHidden=!showHidden;draw()})};
+
+// ---- day bar ----
+const bar=document.createElement('div');bar.id='daybar';$('wrap').after(bar);
+const SEASON={spring:'🌸 Spring',summer:'☀️ Summer',fall:'🍂 Fall',winter:'❄️ Winter'};
+function dayBar(){const d=new Date(),t=[SEASON[season]+' '+d.getDate(),d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),'💰 '+gold()+'g'];if(bar.dataset.t===t.join())return;bar.dataset.t=t.join();bar.textContent='';t.forEach(x=>{const s=document.createElement('span');s.textContent=x;bar.append(s)})}
+setInterval(dayBar,1000);
+const prevDraw=draw;draw=function(){sync();prevDraw();dayBar()};
+const prevDone=sessionDone;sessionDone=function(){const d=today();d.min=(d.min||0)+L[0];prevDone()};
+
+// ---- soft farm sounds ----
+sfx=function(type){if(!S.sfx)return;try{const ac=getAC(),now=ac.currentTime;
+ const N={tick:[[660,0,.07]],coin:[[784,0,.12],[1047,.07,.18]],pop:[[440,0,.1,587]],level:[[523,0,.25],[659,.12,.25],[784,.24,.25],[1047,.36,.4]],fish:[[520,0,.15,780],[880,.12,.2]],bell:[[587,0,.5],[880,.18,.5],[1175,.36,.7]],
+  harvest:[[392,0,.1,523],[659,.08,.14],[784,.16,.2]],water:[[900,0,.09,400],[760,.09,.09,340],[980,.18,.1,420]],mail:[[659,0,.16],[880,.12,.28]],heart:[[523,0,.2],[784,.1,.22],[988,.2,.35]],page:[[330,0,.3],[440,.15,.4]],cluck:[[420,0,.07,300],[480,.1,.07,320]]}[type]||[];
+ N.forEach(([f,at,len,end])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,now+at);if(end)o.frequency.exponentialRampToValueAtTime(end,now+at+len);g.gain.setValueAtTime(.0001,now+at);g.gain.exponentialRampToValueAtTime(.045,now+at+.015);g.gain.exponentialRampToValueAtTime(.0001,now+at+len);o.connect(g);g.connect(ac.destination);o.start(now+at);o.stop(now+at+len+.05)})}catch(e){}};
+const prevPop=pop;pop=function(t,x){if(!focusing()){if(/Harvest/i.test(t))sfx('harvest');else if(/Animal pen/.test(t))sfx('cluck')}prevPop(t,x)};
+document.addEventListener('click',e=>{const b=e.target.closest('#opts button');if(b&&/💧/.test(b.textContent))sfx('water')},true);
+
+const css=document.createElement('style');css.textContent='#daybar{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:8px 0 0;padding:8px 12px;background:#f6d79a;color:#4a1f06;border:3px solid #8a3f14;border-radius:4px;box-shadow:0 0 0 2px #4a1f06;font-weight:700}.lifeText{text-align:center;padding:2px 4px}.portrait{width:128px;height:112px;margin:0 auto;display:block;image-rendering:pixelated;border:4px solid #8a3f14;border-radius:4px}.lifeForm{display:grid;gap:8px}.lifeForm label{display:grid;gap:3px}.lifeForm input,.lifeForm select{width:100%!important;box-sizing:border-box}#menu .box,#menu>*{max-height:90vh;overflow:auto}';document.head.append(css);
+draw();
+})();
 </script>
 </body></html>
