@@ -434,7 +434,7 @@ S.plots=S.plots||[];S.spent=S.spent||0;S.ticks=S.ticks||0;S.look=S.look||{H:0,h:
 const SHADES={H:['Hat',['#ffd23f','#d8432f','#3f8f35','#5bb8e8','#f48fb1']],h:['Hair',['#5a3218','#222222','#e8b04a','#c4502a','#a56fd0']],S:['Shirt',['#d8432f','#5bb8e8','#f48fb1','#74c24a','#fff8ea']],P:['Trousers',['#2f5fa8','#53240c','#444444','#8e5bb5','#3f8f35']]};
 const dress=()=>{for(const k in SHADES)C[k]=SHADES[k][1][S.look[k]||0]};
 const grown=e=>Math.max(0,Math.min(100,Math.floor(((S.grow??S.ticks)-e.at)/CROPS[e.c][3]*100*(S.fertPlots&&S.fertPlots[S.plots.indexOf(e)]?1.2:1))));
-const shut=()=>$('menu').style.display='none';$('menu').onclick=e=>{if(e.target===$('menu'))shut()};
+let shut=()=>$('menu').style.display='none';$('menu').onclick=e=>{if(e.target===$('menu'))shut()};
 function menu(title,list){$('mtitle').textContent=title;$('opts').textContent='';list.forEach(([t,fn,off])=>{btn($('opts'),t,fn).disabled=!!off});btn($('opts'),'Close',shut);$('menu').style.display='grid'}
 function wardrobe(){menu('👒 Wardrobe',Object.keys(SHADES).map(k=>[SHADES[k][0]+': change ('+((S.look[k]||0)+1)+'/5)',()=>{mark();S.look[k]=((S.look[k]||0)+1)%5;save();draw();wardrobe()}]))}
 function plot(k){const e=S.plots[k];if(!e)return;
@@ -669,18 +669,20 @@ const drawTimeTinted=fn=>{
 };
 var HIDE=false;const word=(t,x,y)=>{if(HIDE&&(t===S.me||Object.values(S.names||{}).includes(t.replace(/ ♥$/,''))||['Ms. Cherry','Volt','Pi','Cat','Dog'].includes(t.replace(/ ♥$/,''))))return;X.font='13px "Pixelify Sans",monospace';X.textAlign='center';X.strokeStyle='#3d1b08';X.lineWidth=3;X.lineJoin='round';X.strokeText(t,x,y);X.fillStyle='#fff';X.fillText(t,x,y)};
 const OUT=[['Overalls',1],['Dress',2],['Hoodie',4],['Wizard hat',6],['Flower crown',8],['Hero cape',15],['Royal crown',25],['Golden outfit',50]];
+function look3(){const L=S.look;if([3,4,6].includes(L.o)){L.hat=L.o;L.o=0}if(L.o===5){L.cape=1;L.o=0}return[L.o||0,L.hat||0,!!L.cape]}
 function person(x,y,hair,shirt,pants,hat,style,step){if(HIDE)return;
 const r=(c,a,b,w,h)=>R(c,x+a,y+b,w,h),e=(c,a,b,w,h)=>E(c,x+a,y+b,w,h),O='#42221e',skin='#f6c49a';
-e('#0003',4,42,24,6);if(style===5)e('#b3263a',3,23,26,21);if(style===7){shirt='#ffd23f';pants='#d99a1b';hat='#ffe58a'}e(O,5,7,22,24);e(hair,6,8,20,22);r(hair,6,18,4,13);r(hair,22,18,4,13);
+const[fit,top,cape]=Array.isArray(style)?style:[style,style,style===5];
+e('#0003',4,42,24,6);if(cape)e('#b3263a',3,23,26,21);if(fit===7){shirt='#ffd23f';pants='#d99a1b';hat='#ffe58a'}e(O,5,7,22,24);e(hair,6,8,20,22);r(hair,6,18,4,13);r(hair,22,18,4,13);
 [[11,step],[17,step?0:0]].forEach(([a,u])=>{r(O,a-1,35,7,12-u);r(pants,a,36,5,8-u);r('#7a4a2a',a-1,43-u,6,3)});
 r(O,6,26,20,12);r(shirt,7,27,18,10);r('#0003',20,27,2,10);r(skin,7,34,3,3);r(skin,22,34,3,3);
-if(style===1){r(shirt,10,34,12,6);r(shirt,8,38,16,3)}else if(style===2){r('#0002',13,32,6,4);r('#fff8',14,27,1,5);r('#fff8',17,27,1,5)}else{r(pants,12,30,8,8);r(pants,12,26,2,5);r(pants,18,26,2,5);r('#ffd646',12,30,1,1);r('#ffd646',19,30,1,1)}
+if(fit===1){r(shirt,10,34,12,6);r(shirt,8,38,16,3)}else if(fit===2){r('#0002',13,32,6,4);r('#fff8',14,27,1,5);r('#fff8',17,27,1,5)}else{r(pants,12,30,8,8);r(pants,12,26,2,5);r(pants,18,26,2,5);r('#ffd646',12,30,1,1);r('#ffd646',19,30,1,1)}
 e(O,7,8,18,19);e(skin,8,9,16,17);
 [11,18].forEach(a=>{r('#462a28',a,17,3,4);r('#6080be',a,19,3,2);r('#fff',a,17,1,1)});r('#f4968c',9,21,3,1);r('#f4968c',20,21,3,1);r('#aa5046',15,23,2,1);
 e(hair,8,7,16,9);r(hair,8,12,3,5);r(hair,21,12,3,5);
-if(style===3){for(let j=0;j<13;j++)r(hat,15-j/2,j-2,2+j,1);r(hat,4,11,24,3);r('#ffd23f',14,6,3,3)}
-else if(style===6){r('#ffd23f',9,6,14,5);[9,15,21].forEach(a=>r('#ffd23f',a,2,2,4));r('#e0355a',15,8,2,2)}
-else if(style===4){for(let a=7;a<25;a+=4){r('#3f8f35',a,10,4,2);r(a%8===7?'#ff8fb1':hat,a,8,3,3)}}
+if(top===3){for(let j=0;j<13;j++)r(hat,15-j/2,j-2,2+j,1);r(hat,4,11,24,3);r('#ffd23f',14,6,3,3)}
+else if(top===6){r('#ffd23f',9,6,14,5);[9,15,21].forEach(a=>r('#ffd23f',a,2,2,4));r('#e0355a',15,8,2,2)}
+else if(top===4){for(let a=7;a<25;a+=4){r('#3f8f35',a,10,4,2);r(a%8===7?'#ff8fb1':hat,a,8,3,3)}}
 else{e(O,6,0,20,15);e(hat,7,1,18,13);r('#c43e3c',7,8,18,3);e(O,2,9,28,6);e(hat,3,10,26,4)}}
 const col=k=>SHADES[k][1][S.look[k]||0];
 const folk=[['Ms. Cherry',36,330,'⚗️ chem','#8a2f2f','#f2f2f2','#555'],['Volt',96,350,'🧲 physics','#222','#5bb8e8','#444'],['Pi',156,330,'📐 math','#e8b04a','#8e5bb5','#3f8f35']];
@@ -875,7 +877,7 @@ R('#8a5328',232,296,60,16);R('#53240c',236,312,5,16);R('#53240c',283,312,5,16);R
 {const t=new Date().getHours();if(t>=17&&t<19)R('#ff8a3026',0,-70,480,470);if(t>=19||t<6){R('#141a4a55',0,-70,480,470);[[38,68],[427,24]].forEach(([x,y])=>{E('#ffcf5a33',x-22,y-18,44,36);R('#ffe58a',x-6,y-6,12,12)})}}
 folk.forEach(([n,x,y,,h,s,p],i)=>{person(x,y,h,s,p,['#ff8fb1','#3f6fd0','#ffd23f'][i],[1,3,4][i],0);word(n,x+16,y-4)})}
 if(!inside)['Cat','Dog'].filter(n=>S.own.includes(n)).forEach((n,i)=>{const a=pets[n],tx=me.x+(i?34:-30),ty=me.y+20;if(!S.still){a[0]+=(tx-a[0])*.05;a[1]+=(ty-a[1])*.05}sprite(X,n,Math.round(a[0]),Math.round(a[1]),3);word(label(n),a[0]+15,a[1]-2)});
-person(Math.round(me.x),Math.round(me.y),col('h'),col('S'),col('P'),col('H'),S.look.o||0,step);word(S.me,me.x+16,me.y-4);
+person(Math.round(me.x),Math.round(me.y),col('h'),col('S'),col('P'),col('H'),look3(), step);word(S.me,me.x+16,me.y-4);
 X.setTransform(2, 0, 0, 2, 0, 0);if(!inside&&['rain','snow','petals'].includes(S.wx))for(let i=0;i<80;i++){const rain=S.wx==='rain',v={rain:.3,snow:.04,petals:.06}[S.wx],y=(i*67+(S.still?0:clock*v))%470,x=(i*53+(rain?0:Math.sin(y/30+i)*14)+480)%480;R({rain:'#d4efff',snow:'#fff',petals:'#ff9fc4'}[S.wx],x,y,rain?2:5,rain?10:5)}};
 frame=function(t){const dt=Math.min(50,t-lastT);lastT=t;clock=t;
 if(focusing()){inside=false;me.x=me.tx=246;me.y=me.ty=266;me.then=null;cast=0}
@@ -1673,26 +1675,27 @@ const _origPerson = person;
 person = function(x, y, hair, shirt, pants, hat, style, step) {
   const breath = (!S.still && step === 0) ? (Math.floor(clock / 650) % 2) : 0;
   _origPerson(x, y + breath, hair, shirt, pants, hat, style, step);
+  const [fit,top,cape]=Array.isArray(style)?style:[style,style,style===5];
   if (!S.still) {
     const t = Math.floor(clock / 220);
     // Sparkling Wizard hat (style === 3)
-    if (style === 3 && t % 2 === 0) {
+    if (top === 3 && t % 2 === 0) {
       R('#fff8ea', x + 15 + (t % 3) * 2, y + breath - 3, 2, 2);
       R('#ffd23f', x + 8, y + breath + 5, 2, 2);
     }
     // Multi-color Flower crown (style === 4)
-    if (style === 4) {
+    if (top === 4) {
       ['#ff8fb1', '#ffd23f', '#7fe0ff', '#b5f584'].forEach((fc, i) => {
         R(fc, x + 7 + i * 5, y + breath + 7, 3, 3);
       });
     }
     // Flowing trim on Hero cape (style === 5)
-    if (style === 5) {
+    if (cape) {
       R('#ffd23f', x + 4, y + breath + 36, 2, 6);
       R('#ffd23f', x + 26, y + breath + 36, 2, 6);
     }
     // Soft shimmer on Golden outfit (style === 7)
-    if (style === 7 && t % 3 === 0) {
+    if (fit === 7 && t % 3 === 0) {
       R('#fff', x + 10 + (t % 4) * 3, y + breath + 12 + (t % 2) * 14, 2, 2);
     }
   }
@@ -2012,7 +2015,7 @@ scene = function() {
     // 2. Inside: draw Farmer on top of everything
     const w = me.x !== me.tx || me.y !== me.ty;
     const step = w ? Math.floor(clock / 160) % 2 * 2 : 0;
-    person(Math.round(me.x), Math.round(me.y), col('h'), col('S'), col('P'), col('H'), S.look.o || 0, step);
+    person(Math.round(me.x), Math.round(me.y), col('h'), col('S'), col('P'), col('H'), look3(), step);
     word(S.me, me.x + 16, me.y - 6);
   } else {
     // 1. Outside: draw Pen Animals on top of the expanded barn/fence/hay/trough overlays
@@ -2048,7 +2051,7 @@ scene = function() {
     // 4. Outside: draw Farmer on the very top layer
     const w = me.x !== me.tx || me.y !== me.ty;
     const step = w ? Math.floor(clock / 160) % 2 * 2 : 0;
-    person(Math.round(me.x), Math.round(me.y), col('h'), col('S'), col('P'), col('H'), S.look.o || 0, step);
+    person(Math.round(me.x), Math.round(me.y), col('h'), col('S'), col('P'), col('H'), look3(), step);
     word(S.me, me.x + 16, me.y - 6);
   }
 
@@ -2526,7 +2529,7 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.matches&&e
       });
       const w = me.x !== me.tx || me.y !== me.ty;
       const step = w ? Math.floor(clock / 160) % 2 * 2 : 0;
-      person(Math.round(me.x), Math.round(me.y), col('h'), col('S'), col('P'), col('H'), S.look.o || 0, step);
+      person(Math.round(me.x), Math.round(me.y), col('h'), col('S'), col('P'), col('H'), look3(), step);
       word(S.me, me.x + 16, me.y - 6);
     } else {
       // Per-plot Fertilizer sparkle & Auto-Sprinkler icon
@@ -3827,16 +3830,16 @@ renderCollection();
     const pic = o.querySelector('canvas.portrait');
     if(!pic || o.querySelector('.dlg-right')) return;
     $('menu').classList.add('sd-dialogue');
-    const texts = [...o.querySelectorAll('.lifeText')];
+    const texts = [...o.children].filter(t => !/BUTTON|CANVAS/.test(t.tagName)).flatMap(t => t.children.length ? [...t.children].map(c => c.textContent) : [t.textContent]).filter(Boolean);
     const btns = [...o.querySelectorAll('button')];
     const left = document.createElement('div'); left.className = 'dlg-left';
     const right = document.createElement('div'); right.className = 'dlg-right';
     const actions = document.createElement('div'); actions.className = 'dlg-actions';
 
     // Put quote inside Stardew cream speech box
-    const quoteText = texts.map(t => t.textContent).filter(t => t.startsWith('“') || t.length > 22).join(' ') || (texts[texts.length-1]?.textContent || '');
-    const heartText = texts.find(t => t.includes('♥') || t.includes('♡'))?.textContent || '';
-    const subText = texts.find(t => t.includes('to next heart') || t.includes('Best friends'))?.textContent || '';
+    const quoteText = texts.filter(t => t.startsWith('“') || t.length > 22).join(' ') || (texts[texts.length-1] || '');
+    const heartText = texts.find(t => t.includes('♥') || t.includes('♡')) || '';
+    const subText = texts.find(t => t.includes('to next heart') || t.includes('Best friends')) || '';
 
     const qBox = document.createElement('div');
     qBox.className = 'dlg-quote';
@@ -4044,5 +4047,37 @@ renderCollection();
   border-color:#2d6a1f !important;
   box-shadow:inset 0 0 0 2px #4c9c35, 0 3px 0 #2d6a1f !important;
 }
+</style>
+<script>
+// ===== Wardrobe: clothes + hat + cape together =====
+wardrobe=function(){const[o,h,c]=look3();menu('👒 Wardrobe (Lv '+level()+')',[...Object.keys(SHADES).map(k=>[SHADES[k][0]+' color',()=>{S.look[k]=((S.look[k]||0)+1)%5;save();draw();wardrobe()}]),
+ ...OUT.map(([n,l],i)=>{const kind=[3,4,6].includes(i)?'hat':i===5?'cape':'o',on=kind==='hat'?h===i:kind==='cape'?c:o===i;
+  return[(on?'✔ ':'')+(kind==='hat'?'👒 ':kind==='cape'?'🦸 ':'👕 ')+n+(level()<l?' 🔒 Lv '+l:''),()=>{S.look[kind==='cape'?'cape':kind]=kind==='o'?i:on?0:kind==='cape'?1:i;save();draw();wardrobe()},level()<l]})])};
+// ===== Shop pictures: same detailed art as the farm =====
+const shopArt={};
+const SHOP_HD={'Chicken':'pet','Sheep':'pet','Duck':'pet','Bunny':'pet','Cat':'pet','Cow':'pet','Dog':'pet','Flowers':'flowers','Oak tree':'oak','Fountain':'fountain','Statue':'statue','Wooden Bench':'bench','Beehive':'beehive','Scarecrow':'scarecrow','Picnic':'picnic','Campfire':'firepit','Tori':'torii','Cherry':'sakura','Gazebo':'gazebo','Stepping':'stones'};
+function trim(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,e=0,f=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>20){a=Math.min(a,x);e=Math.max(e,x);b=Math.min(b,y);f=Math.max(f,y)}
+ if(e<a)return null;const o=document.createElement('canvas');o.width=e-a+1;o.height=f-b+1;o.getContext('2d').drawImage(c,-a,-b);return o}
+function snap(n){const fn=SHOP_HD[n];if(typeof HD[fn]!=='function')return null;const c=document.createElement('canvas');c.width=c.height=220;
+ X.save();X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,220,220);
+ try{if(fn==='pet')HD.pet(n,80,80);else if(fn==='stones')HD.stones([[80,80],[94,90],[106,102]]);else HD[fn](80,80);c.getContext('2d').drawImage(X.canvas,0,0,220,220,0,0,220,220)}catch(e){}
+ X.restore();return trim(c)}
+// rods, plot, themes and weather: sharper, with outline and shine
+function polish(src){const w=src.width,d=src.getContext('2d').getImageData(0,0,w,src.height).data,c=document.createElement('canvas');c.width=c.height=w*4+4;const g=c.getContext('2d'),on=(x,y)=>x>=0&&y>=0&&x<w&&y<src.height&&d[(y*w+x)*4+3]>0,P=(col,x,y,a,b)=>{g.fillStyle=col;g.fillRect(x,y,a,b)};
+ for(let y=0;y<src.height;y++)for(let x=0;x<w;x++)if(on(x,y))P('#3f220e',x*4,y*4,8,8);
+ for(let y=0;y<src.height;y++)for(let x=0;x<w;x++)if(on(x,y)){const i=(y*w+x)*4,X0=x*4+2,Y0=y*4+2;P(`rgb(${d[i]},${d[i+1]},${d[i+2]})`,X0,Y0,4,4);if(!on(x,y-1))P('#fff6',X0,Y0,4,1);if(!on(x,y+1))P('#0004',X0,Y0+3,4,1)}
+ return c}
+const drawBeforeArt=draw;
+draw=function(){drawBeforeArt();const box=$('goods');if(!box)return;let painted=false;
+ box.querySelectorAll('button').forEach(b=>{const old=b.querySelector('canvas');if(!old||old.dataset.hd)return;const t=b.textContent.trim(),n=Object.keys(SHOP_HD).find(k=>t.startsWith(k));
+  let art=n&&shopArt[n];if(n&&!art){art=shopArt[n]=snap(n);painted=true}
+  const src=art||(old.width<=16?polish(old):old),c=document.createElement('canvas');c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0);c.dataset.hd=1;
+  c.style.cssText='display:block;margin:0 auto 6px;width:100%!important;height:56px!important;object-fit:contain;image-rendering:pixelated';old.replaceWith(c)});
+ if(painted)scene()};
+draw();
+</script>
+<style>
+/* Journal / Choose One popup: taller, room for the Accept buttons */
+#sdModal #sdWin #sdBody{max-height:82vh!important;padding-bottom:28px!important}
 </style>
 </body></html>
